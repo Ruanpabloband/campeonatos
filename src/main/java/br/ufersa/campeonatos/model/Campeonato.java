@@ -95,6 +95,26 @@ public class Campeonato {
         situacao = SituacaoCampeonato.EM_ANDAMENTO;
     }
 
+    /**
+     * Transição: Em andamento -> Encerrado.
+     * RN06: só encerra quando todas as partidas tiverem resultado.
+     * A contagem vem do service, que consulta o banco.
+     */
+    public void encerrar(long partidasNaoFinalizadas) {
+        if (situacao != SituacaoCampeonato.EM_ANDAMENTO) {
+            throw new RegraNegocioException("Só é possível encerrar um campeonato em andamento.");
+        }
+        if (partidasNaoFinalizadas > 0) {
+            throw new RegraNegocioException(
+                    "Ainda há " + partidasNaoFinalizadas + " partida(s) sem resultado.");
+        }
+        situacao = SituacaoCampeonato.ENCERRADO;
+    }
+
+    public boolean estaEncerrado() {
+        return situacao == SituacaoCampeonato.ENCERRADO;
+    }
+
     /** RF06: resultados só podem ser registrados com o campeonato em andamento. */
     public boolean estaEmAndamento() {
         return situacao == SituacaoCampeonato.EM_ANDAMENTO;

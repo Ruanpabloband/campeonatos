@@ -23,6 +23,12 @@ button, .botao { cursor: pointer; padding: 6px 12px; border: 1px solid #1d3557; 
 .botoes { display: flex; gap: 16px; align-items: center; }
 h2 { margin-top: 32px; }
 .iniciar { margin-top: 24px; }
+.campeao { display: flex; gap: 12px; align-items: baseline; margin: 20px 0; padding: 18px 22px; border-radius: 8px; background: #fff4d6; border: 2px solid #e0b100; color: #6b4e00; }
+.campeao span { text-transform: uppercase; letter-spacing: 1px; font-size: 13px; font-weight: 700; }
+.campeao strong { font-size: 24px; }
+.classificacao td:first-child, .classificacao th:first-child { width: 40px; }
+.classificacao tr.lider td { background: #fff4d6; font-weight: 600; }
+.legenda { color: #52606d; font-size: 13px; }
 .partidas td { width: 25%; }
 .partidas .mandante { text-align: right; font-weight: 600; }
 .partidas .visitante { font-weight: 600; }

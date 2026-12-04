@@ -16,7 +16,17 @@
         <span>Modalidade: <strong th:text="${campeonato.modalidade}">Futsal</strong></span>
         <span>Situação: <strong th:text="${campeonato.situacao.descricao}">Em andamento</strong></span>
         <span><a th:href="@{/campeonatos/{id}/inscricoes(id=${campeonato.id})}">Ver inscrições</a></span>
+        <span><a th:href="@{/campeonatos/{id}/classificacao(id=${campeonato.id})}">Classificação</a></span>
     </p>
+
+    <!-- RF08 + RN06: encerrar só com todas as partidas finalizadas (o service verifica) -->
+    <form th:if="${campeonato.estaEmAndamento()}" th:action="@{/campeonatos/{id}/encerrar(id=${campeonato.id})}"
+          method="post" class="iniciar">
+        <button type="submit" class="botao"
+                onclick="return confirm('Encerrar o campeonato? Depois disso nenhum resultado poderá ser registrado.')">
+            Encerrar campeonato
+        </button>
+    </form>
 
     <p th:if="${rodadas.isEmpty()}">Nenhuma partida. A tabela é gerada ao iniciar o campeonato.</p>
 

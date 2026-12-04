@@ -39,6 +39,8 @@
                 <a th:href="@{/campeonatos/{id}/inscricoes(id=${c.id})}">Inscrições</a>
                 <a th:if="${c.situacao.name() == 'EM_ANDAMENTO' or c.situacao.name() == 'ENCERRADO'}"
                    th:href="@{/campeonatos/{id}/partidas(id=${c.id})}">Partidas</a>
+                <a th:if="${c.situacao.name() == 'EM_ANDAMENTO' or c.situacao.name() == 'ENCERRADO'}"
+                   th:href="@{/campeonatos/{id}/classificacao(id=${c.id})}">Classificação</a>
 
                 <form th:if="${c.situacao.name() == 'EM_PLANEJAMENTO'}"
                       th:action="@{/campeonatos/{id}/abrir-inscricoes(id=${c.id})}" method="post">

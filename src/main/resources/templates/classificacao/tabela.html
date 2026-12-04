@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Classificação - ' + ${campeonato.nome})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <div class="cabecalho">
+        <h1 th:text="'Classificação: ' + ${campeonato.nome}">Classificação: Copa UFERSA</h1>
+        <a th:href="@{/campeonatos}">Voltar para campeonatos</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <p class="info">
+        <span>Modalidade: <strong th:text="${campeonato.modalidade}">Futsal</strong></span>
+        <span>Situação: <strong th:text="${campeonato.situacao.descricao}">Em andamento</strong></span>
+        <span><a th:href="@{/campeonatos/{id}/partidas(id=${campeonato.id})}">Ver partidas</a></span>
+    </p>
+
+    <!-- RF08: com o campeonato encerrado, o primeiro colocado é o campeão -->
+    <div class="campeao" th:if="${campeonato.estaEncerrado() and !#lists.isEmpty(linhas)}">
+        <span>Campeão</span>
+        <strong th:text="${linhas[0].equipe.nome}">Equipe A</strong>
+        <small th:text="${linhas[0].pontos} + ' pontos · saldo ' + ${linhas[0].saldo}">10 pontos · saldo 5</small>
+    </div>
+
+    <p th:if="${#lists.isEmpty(linhas)}">Nenhuma equipe aprovada neste campeonato.</p>
+
+    <table th:unless="${#lists.isEmpty(linhas)}" class="classificacao">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Equipe</th>
+            <th title="Pontos">P</th>
+            <th title="Jogos">J</th>
+            <th title="Vitórias">V</th>
+            <th title="Empates">E</th>
+            <th title="Derrotas">D</th>
+            <th title="Gols pró">GP</th>
+            <th title="Gols contra">GC</th>
+            <th title="Saldo de gols">SG</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l, status : ${linhas}"
+            th:classappend="${status.first and campeonato.estaEncerrado()} ? 'lider'">
+            <td th:text="${status.count}">1</td>
+            <td th:text="${l.equipe.nome}">Equipe A</td>
+            <td><strong th:text="${l.pontos}">7</strong></td>
+            <td th:text="${l.jogos}">3</td>
+            <td th:text="${l.vitorias}">2</td>
+            <td th:text="${l.empates}">1</td>
+            <td th:text="${l.derrotas}">0</td>
+            <td th:text="${l.golsPro}">6</td>
+            <td th:text="${l.golsContra}">2</td>
+            <td th:text="${l.saldo}">4</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p class="legenda">
+        RN05: vitória = 3 pontos, empate = 1, derrota = 0.
+        Desempate: saldo de gols, depois gols pró. Só partidas finalizadas contam.
+    </p>
+</main>
+</body>
+</html>

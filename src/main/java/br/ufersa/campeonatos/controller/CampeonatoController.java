@@ -99,6 +99,14 @@ public class CampeonatoController {
         return "redirect:/campeonatos/{id}/partidas";
     }
 
+    // RF08 + RN06: botão fica na tela de partidas
+    @PostMapping("/{id}/encerrar")
+    public String encerrar(@PathVariable Long id, RedirectAttributes redirect) {
+        service.encerrar(id);
+        redirect.addFlashAttribute("sucesso", "Campeonato encerrado.");
+        return "redirect:/campeonatos/{id}/classificacao";
+    }
+
     @PostMapping("/{id}/cancelar")
     public String cancelar(@PathVariable Long id, RedirectAttributes redirect) {
         service.cancelar(id);
@@ -108,13 +116,18 @@ public class CampeonatoController {
 
     /**
      * Qualquer violação de regra volta para a lista com a mensagem de erro.
-     * Exceção: erro ao iniciar volta para a tela de inscrições, onde fica o botão.
+     * Exceções: erro ao iniciar volta para a tela de inscrições e erro ao encerrar
+     * volta para a tela de partidas, que é onde ficam esses botões.
      */
     @ExceptionHandler(RegraNegocioException.class)
     public String tratarRegra(RegraNegocioException e, HttpServletRequest request, RedirectAttributes redirect) {
         redirect.addFlashAttribute("erro", e.getMessage());
-        if (request.getRequestURI().endsWith("/iniciar")) {
+        String uri = request.getRequestURI();
+        if (uri.endsWith("/iniciar")) {
             return "redirect:/campeonatos/{id}/inscricoes";
+        }
+        if (uri.endsWith("/encerrar")) {
+            return "redirect:/campeonatos/{id}/partidas";
         }
         return "redirect:/campeonatos";
     }

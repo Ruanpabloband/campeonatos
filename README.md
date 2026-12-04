@@ -14,6 +14,18 @@ Java 21 · Spring Boot (Web, Data JPA, Validation) · Thymeleaf · H2 / PostgreS
 
 Para usar PostgreSQL: `./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres`
 
+Testes unitários (geração da tabela e classificação): `./mvnw test`
+
+## Dados de demonstração
+Com o banco vazio, a aplicação cadastra automaticamente (classe `DadosDemonstracao`,
+usando os services, ou seja, respeitando todas as regras):
+- 6 equipes com 5 atletas cada;
+- **Copa UFERSA de Futsal 2026**: em andamento, 4 equipes, 2 rodadas jogadas e a 3ª agendada;
+- **Torneio de Vôlei Interclasses**: inscrições abertas (1 aprovada, 2 pendentes);
+- **Copa de Handebol 2027**: em planejamento (mínimo de 7 atletas por equipe).
+
+Como o H2 é em memória, os dados voltam ao estado inicial sempre que a aplicação é reiniciada.
+
 ## Estrutura
 ```
 br.ufersa.campeonatos

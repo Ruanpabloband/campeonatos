@@ -6,8 +6,10 @@ import br.ufersa.campeonatos.model.Equipe;
 import br.ufersa.campeonatos.model.Inscricao;
 import br.ufersa.campeonatos.model.Partida;
 import br.ufersa.campeonatos.model.SituacaoInscricao;
+import br.ufersa.campeonatos.model.SituacaoPartida;
 import br.ufersa.campeonatos.repository.CampeonatoRepository;
 import br.ufersa.campeonatos.repository.InscricaoRepository;
+import br.ufersa.campeonatos.repository.PartidaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,8 +17,7 @@ import java.util.List;
 
 /**
  * RF01: cadastrar, consultar, editar e excluir campeonato,
- * incluindo a alteração da situação (abrir inscrições, iniciar e cancelar).
- * "Encerrar" entra na Parte 5 (RN06).
+ * incluindo a alteração da situação (abrir inscrições, iniciar, encerrar e cancelar).
  *
  * Usa InscricaoRepository (e não InscricaoService) porque InscricaoService
  * já depende deste service: assim não há dependência circular.
@@ -26,13 +27,16 @@ public class CampeonatoService {
 
     private final CampeonatoRepository repository;
     private final InscricaoRepository inscricaoRepository;
+    private final PartidaRepository partidaRepository;
     private final PartidaService partidaService;
 
     public CampeonatoService(CampeonatoRepository repository,
                              InscricaoRepository inscricaoRepository,
+                             PartidaRepository partidaRepository,
                              PartidaService partidaService) {
         this.repository = repository;
         this.inscricaoRepository = inscricaoRepository;
+        this.partidaRepository = partidaRepository;
         this.partidaService = partidaService;
     }
 
@@ -96,11 +100,19 @@ public class CampeonatoService {
         campeonato.iniciar(aprovadas, pendentes);
 
         List<Equipe> equipes = inscricaoRepository
-                .findByCampeonatoIdAndSituacaoOrderByDataInscricao(id, SituacaoInscricao.APROVADA)
+                .findByCampeonatoIdAndSituacaoOrderByDataInscricaoAscIdAsc(id, SituacaoInscricao.APROVADA)
                 .stream()
                 .map(Inscricao::getEquipe)
                 .toList();
         return partidaService.gerarTabela(campeonato, equipes);
+    }
+
+    /** RF08 + RN06: encerra o campeonato se não houver partida sem resultado. */
+    @Transactional
+    public void encerrar(Long id) {
+        Campeonato campeonato = buscarPorId(id);
+        long agendadas = partidaRepository.countByCampeonatoIdAndSituacao(id, SituacaoPartida.AGENDADA);
+        campeonato.encerrar(agendadas);
     }
 
     @Transactional

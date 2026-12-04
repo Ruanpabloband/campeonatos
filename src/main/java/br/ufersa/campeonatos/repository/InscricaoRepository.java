@@ -13,13 +13,14 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
     @EntityGraph(attributePaths = "equipe")
     List<Inscricao> findByCampeonatoIdOrderByDataInscricao(Long campeonatoId);
 
-    /** Inscrições de uma situação, com a equipe carregada (ex.: as aprovadas, para gerar a tabela). */
+    /** Inscrições de uma situação, com a equipe carregada (ex.: as aprovadas, para gerar a tabela).
+     *  O id desempata inscrições feitas no mesmo instante, deixando a ordem sempre igual. */
     @EntityGraph(attributePaths = "equipe")
-    List<Inscricao> findByCampeonatoIdAndSituacaoOrderByDataInscricao(Long campeonatoId, SituacaoInscricao situacao);
+    List<Inscricao> findByCampeonatoIdAndSituacaoOrderByDataInscricaoAscIdAsc(Long campeonatoId, SituacaoInscricao situacao);
 
     boolean existsByCampeonatoIdAndEquipeId(Long campeonatoId, Long equipeId);
 
-    /** RN04 (Parte 5): quantidade de equipes aprovadas para o campeonato iniciar. */
+    /** RN04: quantidade de aprovadas (mínimo para iniciar) e de pendentes (devem ser zero). */
     long countByCampeonatoIdAndSituacao(Long campeonatoId, SituacaoInscricao situacao);
 
     /** Usado para impedir a exclusão de uma equipe que já tem inscrição. */
