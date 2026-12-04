@@ -2,44 +2,53 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Editar atleta')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: menu}"></header>
+<header th:replace="~{fragments/layout :: menu('equipes')}"></header>
 
 <main>
-    <h1>Editar atleta</h1>
-    <p>Equipe: <strong th:text="${equipe.nome}">Leões do Semiárido</strong></p>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
 
-    <form th:object="${atleta}"
-          th:action="@{/equipes/{e}/atletas/{id}(e=${equipe.id}, id=${atleta.id})}"
-          method="post" class="formulario">
-
-        <!-- Campos reaproveitados pelo formulário "Adicionar atleta" em equipes/detalhes.html -->
-        <th:block th:fragment="campos">
-            <label>Nome
-                <input type="text" th:field="*{nome}" maxlength="100">
-                <span class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
-            </label>
-
-            <label>Documento (CPF ou matrícula)
-                <input type="text" th:field="*{documento}" maxlength="20">
-                <span class="erro-campo" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></span>
-            </label>
-
-            <label>Data de nascimento (opcional)
-                <input type="date" th:field="*{dataNascimento}">
-                <span class="erro-campo" th:if="${#fields.hasErrors('dataNascimento')}" th:errors="*{dataNascimento}"></span>
-            </label>
-
-            <label>Número da camisa (opcional)
-                <input type="number" th:field="*{numeroCamisa}" min="0" max="99">
-                <span class="erro-campo" th:if="${#fields.hasErrors('numeroCamisa')}" th:errors="*{numeroCamisa}"></span>
-            </label>
-        </th:block>
-
-        <div class="botoes">
-            <button type="submit" class="botao">Salvar</button>
-            <a th:href="@{/equipes/{id}(id=${equipe.id})}">Voltar</a>
+    <div class="cabecalho">
+        <div class="titulo">
+            <a class="trilha" th:href="@{/equipes/{id}(id=${equipe.id})}" th:text="'← ' + ${equipe.nome}">&larr; Equipe</a>
+            <h1>Editar atleta</h1>
+            <p class="subtitulo">Documento e número da camisa não podem se repetir dentro da mesma equipe.</p>
         </div>
-    </form>
+    </div>
+
+    <section class="card card-formulario">
+        <form th:object="${atleta}"
+              th:action="@{/equipes/{e}/atletas/{id}(e=${equipe.id}, id=${atleta.id})}"
+              method="post" class="formulario">
+
+            <!-- Campos reaproveitados pelo formulário "Adicionar atleta" em equipes/detalhes.html -->
+            <th:block th:fragment="campos">
+                <label class="campo campo-largo">Nome
+                    <input type="text" th:field="*{nome}" th:errorclass="invalido" maxlength="100">
+                    <span class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
+                </label>
+
+                <label class="campo campo-largo">Documento <span class="dica">CPF ou matrícula</span>
+                    <input type="text" th:field="*{documento}" th:errorclass="invalido" maxlength="20">
+                    <span class="erro-campo" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></span>
+                </label>
+
+                <label class="campo">Data de nascimento <span class="dica">opcional</span>
+                    <input type="date" th:field="*{dataNascimento}" th:errorclass="invalido">
+                    <span class="erro-campo" th:if="${#fields.hasErrors('dataNascimento')}" th:errors="*{dataNascimento}"></span>
+                </label>
+
+                <label class="campo">Nº da camisa <span class="dica">opcional</span>
+                    <input type="number" th:field="*{numeroCamisa}" th:errorclass="invalido" min="0" max="99">
+                    <span class="erro-campo" th:if="${#fields.hasErrors('numeroCamisa')}" th:errors="*{numeroCamisa}"></span>
+                </label>
+            </th:block>
+
+            <div class="botoes">
+                <button type="submit" class="botao">Salvar</button>
+                <a class="botao botao-secundario" th:href="@{/equipes/{id}(id=${equipe.id})}">Voltar</a>
+            </div>
+        </form>
+    </section>
 </main>
 </body>
 </html>

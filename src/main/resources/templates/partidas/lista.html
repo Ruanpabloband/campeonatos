@@ -2,64 +2,78 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Partidas - ' + ${campeonato.nome})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: menu}"></header>
+<header th:replace="~{fragments/layout :: menu('campeonatos')}"></header>
 
-<main>
-    <div class="cabecalho">
-        <h1 th:text="'Partidas: ' + ${campeonato.nome}">Partidas: Copa UFERSA</h1>
-        <a th:href="@{/campeonatos}">Voltar para campeonatos</a>
-    </div>
-
+<!-- total e finalizadas: só para exibir o progresso (a RN06 é verificada no service) -->
+<main th:with="total=${#aggregates.sum(rodadas.values().![size()])},
+               finalizadas=${#aggregates.sum(rodadas.values().![#this.?[!estaAgendada()].size()])}">
     <div th:replace="~{fragments/layout :: mensagens}"></div>
 
-    <p class="info">
-        <span>Modalidade: <strong th:text="${campeonato.modalidade}">Futsal</strong></span>
-        <span>Situação: <strong th:text="${campeonato.situacao.descricao}">Em andamento</strong></span>
-        <span><a th:href="@{/campeonatos/{id}/inscricoes(id=${campeonato.id})}">Ver inscrições</a></span>
-        <span><a th:href="@{/campeonatos/{id}/classificacao(id=${campeonato.id})}">Classificação</a></span>
-    </p>
+    <div class="cabecalho">
+        <div th:replace="~{fragments/layout :: tituloCampeonato(${campeonato})}"></div>
+        <div class="cabecalho-acoes">
+            <!-- RF08 + RN06: encerrar só com todas as partidas finalizadas (o service verifica) -->
+            <form th:if="${campeonato.estaEmAndamento()}"
+                  th:action="@{/campeonatos/{id}/encerrar(id=${campeonato.id})}" method="post">
+                <button type="submit" class="botao"
+                        onclick="return confirm('Encerrar o campeonato? Depois disso nenhum resultado poderá ser registrado.')">
+                    Encerrar campeonato
+                </button>
+            </form>
+        </div>
+    </div>
 
-    <!-- RF08 + RN06: encerrar só com todas as partidas finalizadas (o service verifica) -->
-    <form th:if="${campeonato.estaEmAndamento()}" th:action="@{/campeonatos/{id}/encerrar(id=${campeonato.id})}"
-          method="post" class="iniciar">
-        <button type="submit" class="botao"
-                onclick="return confirm('Encerrar o campeonato? Depois disso nenhum resultado poderá ser registrado.')">
-            Encerrar campeonato
-        </button>
-    </form>
+    <nav th:replace="~{fragments/layout :: abasCampeonato(${campeonato}, 'partidas')}"></nav>
 
-    <p th:if="${rodadas.isEmpty()}">Nenhuma partida. A tabela é gerada ao iniciar o campeonato.</p>
+    <div class="vazio" th:if="${rodadas.isEmpty()}">
+        <p class="vazio-titulo">Nenhuma partida gerada ainda</p>
+        <p>A tabela todos contra todos é gerada automaticamente ao iniciar o campeonato.</p>
+        <a class="botao botao-secundario" th:href="@{/campeonatos/{id}/inscricoes(id=${campeonato.id})}">Ir para inscrições</a>
+    </div>
 
-    <section th:each="rodada : ${rodadas}">
-        <h2 th:text="'Rodada ' + ${rodada.key}">Rodada 1</h2>
-        <table class="partidas">
-            <tbody>
-            <tr th:each="p : ${rodada.value}">
-                <td class="mandante" th:text="${p.mandante.nome}">Equipe A</td>
+    <div class="progresso" th:unless="${rodadas.isEmpty()}">
+        <div class="progresso-texto">
+            <strong th:text="${finalizadas} + ' de ' + ${total}">4 de 6</strong> partidas com resultado
+        </div>
+        <div class="progresso-barra">
+            <span th:style="'width:' + ${total > 0 ? finalizadas * 100 / total : 0} + '%'"></span>
+        </div>
+    </div>
+
+    <div class="grade-rodadas">
+        <section class="card rodada" th:each="rodada : ${rodadas}">
+            <div class="card-cabecalho">
+                <h2 th:text="'Rodada ' + ${rodada.key}">Rodada 1</h2>
+                <span class="contador" th:text="${#lists.size(rodada.value)} + ' partida(s)'">2 partida(s)</span>
+            </div>
+
+            <div class="jogo" th:each="p : ${rodada.value}">
+                <span class="time time-mandante" th:text="${p.mandante.nome}">Equipe A</span>
 
                 <!-- Agendada (e campeonato em andamento): formulário do placar -->
-                <td class="placar" th:if="${p.estaAgendada() and campeonato.estaEmAndamento()}">
-                    <form th:action="@{/partidas/{id}/resultado(id=${p.id})}" method="post" class="form-placar">
-                        <input type="number" name="golsMandante" min="0" required aria-label="Gols do mandante">
-                        <span>x</span>
-                        <input type="number" name="golsVisitante" min="0" required aria-label="Gols do visitante">
-                        <button type="submit">Registrar</button>
-                    </form>
-                </td>
+                <form th:if="${p.estaAgendada() and campeonato.estaEmAndamento()}"
+                      th:action="@{/partidas/{id}/resultado(id=${p.id})}" method="post" class="form-placar">
+                    <input type="number" name="golsMandante" min="0" required aria-label="Gols do mandante">
+                    <span class="versus">x</span>
+                    <input type="number" name="golsVisitante" min="0" required aria-label="Gols do visitante">
+                    <button type="submit" class="botao botao-pequeno">Registrar</button>
+                </form>
 
-                <!-- Finalizada: placar -->
-                <td class="placar" th:unless="${p.estaAgendada() and campeonato.estaEmAndamento()}">
-                    <strong th:if="${!p.estaAgendada()}"
-                            th:text="${p.golsMandante} + ' x ' + ${p.golsVisitante}">2 x 1</strong>
-                    <span th:if="${p.estaAgendada()}">x</span>
-                </td>
+                <!-- Finalizada: placar em destaque. Agendada sem campeonato em andamento: só o "x". -->
+                <div class="placar" th:unless="${p.estaAgendada() and campeonato.estaEmAndamento()}">
+                    <th:block th:if="${!p.estaAgendada()}">
+                        <span class="gols" th:text="${p.golsMandante}">2</span>
+                        <span class="versus">x</span>
+                        <span class="gols" th:text="${p.golsVisitante}">1</span>
+                    </th:block>
+                    <span class="versus" th:if="${p.estaAgendada()}">x</span>
+                </div>
 
-                <td class="visitante" th:text="${p.visitante.nome}">Equipe B</td>
-                <td><span class="situacao" th:text="${p.situacao.descricao}">Agendada</span></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
+                <span class="time time-visitante" th:text="${p.visitante.nome}">Equipe B</span>
+                <span class="jogo-situacao"><span th:replace="~{fragments/layout :: badge(${p.situacao})}"></span></span>
+            </div>
+        </section>
+    </div>
 </main>
 </body>
 </html>

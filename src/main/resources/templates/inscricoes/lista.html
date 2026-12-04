@@ -2,90 +2,113 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Inscrições - ' + ${campeonato.nome})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: menu}"></header>
+<header th:replace="~{fragments/layout :: menu('campeonatos')}"></header>
 
-<main>
-    <div class="cabecalho">
-        <h1 th:text="'Inscrições: ' + ${campeonato.nome}">Inscrições: Copa UFERSA</h1>
-        <a th:href="@{/campeonatos}">Voltar para campeonatos</a>
-    </div>
-
+<main th:with="pendentes=${#lists.size(inscricoes.?[estaPendente()])}">
     <div th:replace="~{fragments/layout :: mensagens}"></div>
 
-    <p class="info">
-        <span>Modalidade: <strong th:text="${campeonato.modalidade}">Futsal</strong></span>
-        <span>Início: <strong th:text="${#temporals.format(campeonato.dataInicio, 'dd/MM/yyyy')}">10/12/2026</strong></span>
-        <span>Situação: <strong th:text="${campeonato.situacao.descricao}">Inscrições abertas</strong></span>
-        <span>Mín. atletas por equipe (RN02): <strong th:text="${campeonato.minAtletasPorEquipe}">5</strong></span>
-        <span>Equipes aprovadas (RN04): <strong th:text="${aprovadas} + ' de ' + ${campeonato.minEquipes}">0 de 4</strong></span>
-    </p>
+    <div class="cabecalho">
+        <div th:replace="~{fragments/layout :: tituloCampeonato(${campeonato})}"></div>
+        <div class="cabecalho-acoes">
+            <!-- RN04 + RF05: iniciar fecha as inscrições e gera a tabela -->
+            <form th:if="${campeonato.aceitaInscricoes()}"
+                  th:action="@{/campeonatos/{id}/iniciar(id=${campeonato.id})}" method="post">
+                <button type="submit" class="botao"
+                        onclick="return confirm('Iniciar o campeonato? As inscrições serão encerradas e a tabela de partidas será gerada.')">
+                    Iniciar campeonato
+                </button>
+            </form>
+        </div>
+    </div>
 
-    <!-- RF03: só aparece com as inscrições abertas (RN01) -->
-    <th:block th:if="${campeonato.aceitaInscricoes()}">
-        <h2>Inscrever equipe</h2>
-        <p th:if="${#lists.isEmpty(equipes)}">
-            Nenhuma equipe cadastrada. <a th:href="@{/equipes/novo}">Cadastrar equipe</a>
-        </p>
+    <nav th:replace="~{fragments/layout :: abasCampeonato(${campeonato}, 'inscricoes')}"></nav>
+
+    <div class="indicadores">
+        <div class="indicador">
+            <span class="indicador-rotulo">Mín. atletas por equipe <span class="dica">RN02</span></span>
+            <strong class="indicador-valor" th:text="${campeonato.minAtletasPorEquipe}">5</strong>
+        </div>
+        <div class="indicador" th:classappend="${aprovadas >= campeonato.minEquipes} ? 'indicador-ok'">
+            <span class="indicador-rotulo">Equipes aprovadas <span class="dica">RN04</span></span>
+            <strong class="indicador-valor">
+                <span th:text="${aprovadas}">0</span><small th:text="' de ' + ${campeonato.minEquipes} + ' necessárias'"> de 4 necessárias</small>
+            </strong>
+        </div>
+        <div class="indicador" th:classappend="${pendentes > 0} ? 'indicador-alerta'">
+            <span class="indicador-rotulo">Inscrições pendentes</span>
+            <strong class="indicador-valor" th:text="${pendentes}">0</strong>
+        </div>
+    </div>
+
+    <!-- RF03: formulário só com as inscrições abertas (RN01) -->
+    <section class="card" th:if="${campeonato.aceitaInscricoes()}">
+        <div class="card-cabecalho">
+            <h2>Inscrever equipe</h2>
+        </div>
+        <div class="vazio vazio-compacto" th:if="${#lists.isEmpty(equipes)}">
+            <p class="vazio-titulo">Nenhuma equipe cadastrada ainda</p>
+            <a class="botao" th:href="@{/equipes/novo}">Cadastrar equipe</a>
+        </div>
         <form th:unless="${#lists.isEmpty(equipes)}" th:action="@{/campeonatos/{id}/inscricoes(id=${campeonato.id})}"
-              method="post" class="formulario">
-            <label>Equipe
-                <select name="equipeId" required>
-                    <option value="">Selecione...</option>
-                    <option th:each="e : ${equipes}" th:value="${e.id}"
-                            th:text="${e.nome} + ' (' + ${e.quantidadeAtletas()} + ' atletas)'">Leões (8 atletas)</option>
-                </select>
-            </label>
-            <div class="botoes">
-                <button type="submit" class="botao">Inscrever</button>
-            </div>
+              method="post" class="formulario-linha">
+            <select name="equipeId" required aria-label="Equipe">
+                <option value="">Selecione a equipe...</option>
+                <option th:each="e : ${equipes}" th:value="${e.id}"
+                        th:text="${e.nome} + ' (' + ${e.quantidadeAtletas()} + ' atletas)'">Leões (8 atletas)</option>
+            </select>
+            <button type="submit" class="botao">Inscrever</button>
         </form>
-    </th:block>
-    <p th:unless="${campeonato.aceitaInscricoes()}" class="alerta">
-        As inscrições deste campeonato não estão abertas.
-        <a th:if="${campeonato.situacao.name() == 'EM_ANDAMENTO' or campeonato.situacao.name() == 'ENCERRADO'}"
-           th:href="@{/campeonatos/{id}/partidas(id=${campeonato.id})}">Ver partidas</a>
-    </p>
+    </section>
 
-    <!-- RN04 + RF05: iniciar fecha as inscrições e gera a tabela -->
-    <form th:if="${campeonato.aceitaInscricoes()}" th:action="@{/campeonatos/{id}/iniciar(id=${campeonato.id})}"
-          method="post" class="iniciar">
-        <button type="submit" class="botao"
-                onclick="return confirm('Iniciar o campeonato? As inscrições serão encerradas e a tabela de partidas será gerada.')">
-            Iniciar campeonato
-        </button>
-    </form>
+    <div class="aviso" th:unless="${campeonato.aceitaInscricoes()}">
+        <span th:if="${campeonato.situacao.name() == 'EM_PLANEJAMENTO'}">
+            As inscrições ainda não foram abertas. Use "Abrir inscrições" na lista de campeonatos.</span>
+        <span th:unless="${campeonato.situacao.name() == 'EM_PLANEJAMENTO'}">
+            As inscrições deste campeonato estão encerradas.</span>
+    </div>
 
-    <h2>Inscrições</h2>
+    <section class="card">
+        <div class="card-cabecalho">
+            <h2>Inscrições</h2>
+            <span class="contador" th:text="${#lists.size(inscricoes)} + ' inscrição(ões)'">3 inscrição(ões)</span>
+        </div>
 
-    <p th:if="${#lists.isEmpty(inscricoes)}">Nenhuma inscrição neste campeonato.</p>
+        <div class="vazio vazio-compacto" th:if="${#lists.isEmpty(inscricoes)}">
+            <p class="vazio-titulo">Nenhuma inscrição neste campeonato ainda</p>
+            <p th:if="${campeonato.aceitaInscricoes()}">Selecione uma equipe no formulário acima para inscrevê-la.</p>
+        </div>
 
-    <table th:unless="${#lists.isEmpty(inscricoes)}">
-        <thead>
-        <tr>
-            <th>Equipe</th>
-            <th>Data da inscrição</th>
-            <th>Situação</th>
-            <th>Ações</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="i : ${inscricoes}">
-            <td><a th:href="@{/equipes/{id}(id=${i.equipe.id})}" th:text="${i.equipe.nome}">Leões</a></td>
-            <td th:text="${#temporals.format(i.dataInscricao, 'dd/MM/yyyy HH:mm')}">04/12/2026 10:30</td>
-            <td><span class="situacao" th:text="${i.situacao.descricao}">Pendente</span></td>
-            <td class="acoes">
-                <th:block th:if="${i.estaPendente() and campeonato.aceitaInscricoes()}">
-                    <form th:action="@{/inscricoes/{id}/aprovar(id=${i.id})}" method="post">
-                        <button type="submit">Aprovar</button>
-                    </form>
-                    <form th:action="@{/inscricoes/{id}/recusar(id=${i.id})}" method="post">
-                        <button type="submit" class="perigo" onclick="return confirm('Recusar esta inscrição?')">Recusar</button>
-                    </form>
-                </th:block>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+        <div class="tabela-rolagem" th:unless="${#lists.isEmpty(inscricoes)}">
+            <table class="tabela">
+                <thead>
+                <tr>
+                    <th>Equipe</th>
+                    <th>Data da inscrição</th>
+                    <th>Situação</th>
+                    <th class="col-acoes">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${inscricoes}">
+                    <td><a class="link-forte" th:href="@{/equipes/{id}(id=${i.equipe.id})}" th:text="${i.equipe.nome}">Leões</a></td>
+                    <td th:text="${#temporals.format(i.dataInscricao, 'dd/MM/yyyy HH:mm')}">04/12/2026 10:30</td>
+                    <td><span th:replace="~{fragments/layout :: badge(${i.situacao})}"></span></td>
+                    <td class="acoes">
+                        <th:block th:if="${i.estaPendente() and campeonato.aceitaInscricoes()}">
+                            <form th:action="@{/inscricoes/{id}/aprovar(id=${i.id})}" method="post">
+                                <button type="submit" class="botao botao-pequeno">Aprovar</button>
+                            </form>
+                            <form th:action="@{/inscricoes/{id}/recusar(id=${i.id})}" method="post">
+                                <button type="submit" class="botao botao-perigo botao-pequeno"
+                                        onclick="return confirm('Recusar esta inscrição?')">Recusar</button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </main>
 </body>
 </html>

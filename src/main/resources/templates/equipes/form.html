@@ -2,35 +2,46 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(${equipe.id == null ? 'Nova equipe' : 'Editar equipe'})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: menu}"></header>
+<header th:replace="~{fragments/layout :: menu('equipes')}"></header>
 
 <main>
-    <h1 th:text="${equipe.id == null} ? 'Nova equipe' : 'Editar equipe'">Nova equipe</h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
 
-    <form th:object="${equipe}"
-          th:action="${equipe.id == null} ? @{/equipes} : @{/equipes/{id}(id=${equipe.id})}"
-          method="post" class="formulario">
-
-        <label>Nome
-            <input type="text" th:field="*{nome}" maxlength="100">
-            <span class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
-        </label>
-
-        <label>Técnico
-            <input type="text" th:field="*{nomeTecnico}" maxlength="100">
-            <span class="erro-campo" th:if="${#fields.hasErrors('nomeTecnico')}" th:errors="*{nomeTecnico}"></span>
-        </label>
-
-        <label>Cidade (opcional)
-            <input type="text" th:field="*{cidade}" maxlength="60" placeholder="Mossoró">
-            <span class="erro-campo" th:if="${#fields.hasErrors('cidade')}" th:errors="*{cidade}"></span>
-        </label>
-
-        <div class="botoes">
-            <button type="submit" class="botao">Salvar</button>
-            <a th:href="@{/equipes}">Voltar</a>
+    <div class="cabecalho">
+        <div class="titulo">
+            <a class="trilha" th:href="@{/equipes}">&larr; Equipes</a>
+            <h1 th:text="${equipe.id == null} ? 'Nova equipe' : 'Editar equipe'">Nova equipe</h1>
+            <p class="subtitulo">O nome da equipe não pode se repetir.</p>
         </div>
-    </form>
+    </div>
+
+    <section class="card card-formulario">
+        <form th:object="${equipe}"
+              th:action="${equipe.id == null} ? @{/equipes} : @{/equipes/{id}(id=${equipe.id})}"
+              method="post" class="formulario">
+
+            <label class="campo campo-largo">Nome
+                <input type="text" th:field="*{nome}" th:errorclass="invalido" maxlength="100"
+                       placeholder="Carcarás da Computação">
+                <span class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
+            </label>
+
+            <label class="campo">Técnico
+                <input type="text" th:field="*{nomeTecnico}" th:errorclass="invalido" maxlength="100">
+                <span class="erro-campo" th:if="${#fields.hasErrors('nomeTecnico')}" th:errors="*{nomeTecnico}"></span>
+            </label>
+
+            <label class="campo">Cidade <span class="dica">opcional</span>
+                <input type="text" th:field="*{cidade}" th:errorclass="invalido" maxlength="60" placeholder="Mossoró">
+                <span class="erro-campo" th:if="${#fields.hasErrors('cidade')}" th:errors="*{cidade}"></span>
+            </label>
+
+            <div class="botoes">
+                <button type="submit" class="botao">Salvar</button>
+                <a class="botao botao-secundario" th:href="@{/equipes}">Voltar</a>
+            </div>
+        </form>
+    </section>
 </main>
 </body>
 </html>

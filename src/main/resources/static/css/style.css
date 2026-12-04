@@ -1,38 +1,478 @@
+/* =====================================================================
+   Campeonatos UFERSA - folha de estilo única (sem bibliotecas externas,
+   funciona sem internet). Organização:
+   1. Variáveis   2. Base   3. Menu   4. Cabeçalho e abas   5. Alertas
+   6. Botões      7. Cards e tabelas   8. Badges   9. Formulários
+   10. Estado vazio e avisos   11. Inscrições   12. Partidas
+   13. Classificação   14. Telas menores
+   ===================================================================== */
+
+/* ---------- 1. Variáveis ---------- */
+:root {
+    --primaria: #1e3a8a;
+    --primaria-escura: #172f70;
+    --primaria-clara: #e8eefb;
+    --fundo: #f3f5f9;
+    --superficie: #ffffff;
+    --borda: #e2e7ef;
+    --borda-forte: #cdd5e1;
+    --texto: #1f2937;
+    --texto-secundario: #64748b;
+    --perigo: #c0262d;
+    --perigo-escura: #9f1d23;
+    --sucesso: #15803d;
+    --raio: 10px;
+    --raio-pequeno: 6px;
+    --sombra: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .08);
+}
+
+/* ---------- 2. Base ---------- */
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, sans-serif; color: #1f2933; background: #f5f7fa; }
-.topo { display: flex; gap: 24px; align-items: center; padding: 12px 32px; background: #1d3557; color: #fff; }
-.topo a { color: #fff; text-decoration: none; margin-right: 16px; }
-main { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
-.cabecalho { display: flex; justify-content: space-between; align-items: center; }
-table { width: 100%; border-collapse: collapse; background: #fff; }
-th, td { padding: 10px; border-bottom: 1px solid #e4e7eb; text-align: left; font-size: 14px; }
-th { background: #e9eef5; }
-.acoes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--texto);
+    background: var(--fundo);
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 28px 48px;
+}
+
+h1 { font-size: 26px; line-height: 1.25; margin: 0; }
+h2 { font-size: 17px; margin: 0; }
+
+a { color: var(--primaria); }
+.link-forte { font-weight: 600; text-decoration: none; }
+.link-forte:hover { text-decoration: underline; }
+
+.texto-secundario { display: block; color: var(--texto-secundario); font-size: 13px; }
+.mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+
+/* ---------- 3. Menu ---------- */
+.topo {
+    background: var(--primaria);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .15);
+}
+
+.topo-conteudo {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.marca { font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+
+.menu { display: flex; gap: 4px; }
+.menu a {
+    color: rgba(255, 255, 255, .82);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: var(--raio-pequeno);
+}
+.menu a:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.menu a.ativo { color: #fff; background: rgba(255, 255, 255, .18); box-shadow: inset 0 -3px 0 #93c5fd; }
+
+/* ---------- 4. Cabeçalho da página e abas ---------- */
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.titulo h1 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.subtitulo { margin: 4px 0 0; color: var(--texto-secundario); }
+.trilha { display: inline-block; margin-bottom: 4px; font-size: 14px; text-decoration: none; color: var(--texto-secundario); }
+.trilha:hover { color: var(--primaria); }
+
+.cabecalho-acoes { display: flex; gap: 8px; align-items: center; }
+.cabecalho-acoes form { margin: 0; }
+
+.abas {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--borda-forte);
+    margin-bottom: 20px;
+}
+.abas a {
+    padding: 10px 16px;
+    text-decoration: none;
+    color: var(--texto-secundario);
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+}
+.abas a:hover { color: var(--primaria); }
+.abas a.ativa { color: var(--primaria); border-bottom-color: var(--primaria); }
+
+/* ---------- 5. Alertas (mensagens no topo do conteúdo) ---------- */
+.mensagens:empty { display: none; }
+.alerta {
+    padding: 12px 16px;
+    border-radius: var(--raio-pequeno);
+    border-left: 5px solid;
+    margin-bottom: 16px;
+    box-shadow: var(--sombra);
+}
+.alerta-sucesso { background: #e9f8ee; border-color: #22a355; color: #14532d; }
+.alerta-erro { background: #fdecec; border-color: var(--perigo); color: #7f1d1d; }
+
+/* ---------- 6. Botões ---------- */
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border: 1px solid var(--primaria);
+    border-radius: var(--raio-pequeno);
+    background: var(--primaria);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+}
+.botao:hover { background: var(--primaria-escura); border-color: var(--primaria-escura); }
+.botao:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+
+/* Secundário: contorno neutro */
+.botao-secundario { background: var(--superficie); color: var(--texto); border-color: var(--borda-forte); }
+.botao-secundario:hover { background: var(--primaria-clara); border-color: var(--primaria); color: var(--primaria); }
+
+/* Perigo: vermelho sólido (excluir, recusar) */
+.botao-perigo { background: var(--perigo); border-color: var(--perigo); color: #fff; }
+.botao-perigo:hover { background: var(--perigo-escura); border-color: var(--perigo-escura); }
+
+/* Perigo em contorno (cancelar campeonato) */
+.botao-perigo-contorno { background: var(--superficie); border-color: #f1b5b8; color: var(--perigo); }
+.botao-perigo-contorno:hover { background: #fdecec; border-color: var(--perigo); color: var(--perigo-escura); }
+
+.botao-pequeno { padding: 5px 10px; font-size: 13px; }
+
+/* ---------- 7. Cards e tabelas ---------- */
+.card {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.card-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--borda);
+}
+.contador { color: var(--texto-secundario); font-size: 13px; }
+
+.tabela-rolagem { overflow-x: auto; }
+
+.tabela { width: 100%; border-collapse: collapse; }
+.tabela th {
+    background: #eef2f8;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--borda-forte);
+    white-space: nowrap;
+}
+.tabela td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--borda);
+    vertical-align: middle;
+}
+.tabela tbody tr:last-child td { border-bottom: none; }
+.tabela tbody tr:hover td { background: #f7f9fd; }
+
+.tabela .num { text-align: center; width: 1%; white-space: nowrap; }
+.tabela .col-acoes { text-align: right; }
+
+/* Ações agrupadas à direita */
+.acoes {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+}
 .acoes form { margin: 0; }
-button, .botao { cursor: pointer; padding: 6px 12px; border: 1px solid #1d3557; border-radius: 6px; background: #fff; color: #1d3557; font-size: 14px; text-decoration: none; }
-.botao { background: #1d3557; color: #fff; }
-.perigo { border-color: #c0392b; color: #c0392b; }
-.situacao { padding: 2px 8px; border-radius: 10px; background: #e9eef5; font-size: 12px; }
-.alerta { padding: 10px 14px; border-radius: 6px; }
-.sucesso { background: #e3f4e8; color: #1e6b37; }
-.erro { background: #fbe4e2; color: #9b2c22; }
-.formulario { display: grid; gap: 16px; max-width: 480px; background: #fff; padding: 24px; border-radius: 8px; }
-.formulario label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
-.formulario input, .formulario select {padding: 8px; border: 1px solid #cbd2d9; border-radius: 6px; font-size: 14px; font-weight: 400; }
-.erro-campo { color: #c0392b; font-weight: 400; font-size: 13px; }
-.botoes { display: flex; gap: 16px; align-items: center; }
-h2 { margin-top: 32px; }
-.iniciar { margin-top: 24px; }
-.campeao { display: flex; gap: 12px; align-items: baseline; margin: 20px 0; padding: 18px 22px; border-radius: 8px; background: #fff4d6; border: 2px solid #e0b100; color: #6b4e00; }
-.campeao span { text-transform: uppercase; letter-spacing: 1px; font-size: 13px; font-weight: 700; }
-.campeao strong { font-size: 24px; }
-.classificacao td:first-child, .classificacao th:first-child { width: 40px; }
-.classificacao tr.lider td { background: #fff4d6; font-weight: 600; }
-.legenda { color: #52606d; font-size: 13px; }
-.partidas td { width: 25%; }
-.partidas .mandante { text-align: right; font-weight: 600; }
-.partidas .visitante { font-weight: 600; }
-.partidas .placar { text-align: center; }
-.form-placar { display: inline-flex; gap: 8px; align-items: center; margin: 0; }
-.form-placar input { width: 56px; padding: 6px; border: 1px solid #cbd2d9; border-radius: 6px; text-align: center; }
-.info { display: flex; gap: 32px; flex-wrap: wrap; background: #fff; padding: 14px 18px; border-radius: 8px; }
+
+/* Equipe: atletas à esquerda, formulário à direita */
+.duas-colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.camisa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primaria-clara);
+    color: var(--primaria);
+    font-weight: 700;
+    font-size: 13px;
+}
+
+/* ---------- 8. Badges de situação ---------- */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    vertical-align: middle;
+}
+h1 .badge { font-size: 13px; }
+
+/* cinza */
+.badge-em_planejamento, .badge-agendada { background: #f1f5f9; color: #475569; border-color: #dbe2ea; }
+/* azul */
+.badge-inscricoes_abertas { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+/* verde */
+.badge-em_andamento, .badge-aprovada, .badge-finalizada { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+/* roxo */
+.badge-encerrado { background: #ede9fe; color: #6d28d9; border-color: #ddd6fe; }
+/* vermelho */
+.badge-cancelado, .badge-recusada { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+/* amarelo */
+.badge-pendente { background: #fef3c7; color: #a16207; border-color: #fde68a; }
+
+/* ---------- 9. Formulários ---------- */
+.card-formulario { max-width: 760px; }
+
+.formulario {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    padding: 22px;
+}
+.formulario-coluna { grid-template-columns: 1fr; }
+.campo-largo, .formulario .botoes { grid-column: 1 / -1; }
+.formulario-coluna .campo { grid-column: auto; }
+
+.campo { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.dica { font-weight: 500; font-size: 12px; color: var(--texto-secundario); }
+
+.campo input,
+.formulario-linha select {
+    font: inherit;
+    font-weight: 400;
+    padding: 9px 11px;
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio-pequeno);
+    background: #fff;
+    color: var(--texto);
+}
+.campo input:focus,
+.formulario-linha select:focus,
+.form-placar input:focus {
+    outline: none;
+    border-color: var(--primaria);
+    box-shadow: 0 0 0 3px rgba(30, 58, 138, .15);
+}
+.campo input.invalido { border-color: var(--perigo); background: #fffafa; }
+.erro-campo { color: var(--perigo); font-weight: 500; font-size: 13px; }
+
+.botoes { display: flex; gap: 10px; align-items: center; padding-top: 4px; }
+
+/* Formulário em linha: select + botão (inscrição) */
+.formulario-linha { display: flex; gap: 10px; padding: 18px; flex-wrap: wrap; }
+.formulario-linha select { flex: 1 1 320px; }
+
+/* ---------- 10. Estado vazio e avisos ---------- */
+.vazio {
+    text-align: center;
+    padding: 48px 24px;
+    background: var(--superficie);
+    border: 2px dashed var(--borda-forte);
+    border-radius: var(--raio);
+    color: var(--texto-secundario);
+    margin-bottom: 20px;
+}
+.vazio p { margin: 0 0 14px; }
+.vazio-titulo { font-size: 17px; font-weight: 700; color: var(--texto); margin-bottom: 6px !important; }
+.vazio-compacto { border: none; border-radius: 0; padding: 32px 20px; margin: 0; }
+
+.aviso {
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: var(--raio-pequeno);
+    background: #eef2f8;
+    color: #334155;
+    border: 1px solid var(--borda-forte);
+}
+
+.legenda { color: var(--texto-secundario); font-size: 13px; margin: 0; }
+
+/* ---------- 11. Indicadores (tela de inscrições) ---------- */
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.indicador {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-left: 4px solid var(--borda-forte);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: 14px 18px;
+}
+.indicador-ok { border-left-color: #22a355; }
+.indicador-alerta { border-left-color: #eab308; }
+.indicador-rotulo { display: block; font-size: 13px; color: var(--texto-secundario); font-weight: 600; }
+.indicador-valor { font-size: 26px; line-height: 1.3; }
+.indicador-valor small { font-size: 14px; font-weight: 500; color: var(--texto-secundario); }
+
+/* ---------- 12. Partidas ---------- */
+.progresso {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.progresso-texto { white-space: nowrap; color: var(--texto-secundario); }
+.progresso-texto strong { color: var(--texto); }
+.progresso-barra { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.progresso-barra span { display: block; height: 100%; background: #22a355; border-radius: 999px; }
+
+/* Um card por rodada, um abaixo do outro: cada partida cabe numa linha mesmo com nomes longos */
+.grade-rodadas {
+    display: grid;
+    gap: 20px;
+}
+.grade-rodadas .card { margin-bottom: 0; }
+
+.jogo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 92px;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--borda);
+}
+.jogo:last-child { border-bottom: none; }
+.jogo:hover { background: #f7f9fd; }
+
+.time { font-weight: 600; overflow-wrap: anywhere; }
+.time-mandante { text-align: right; }
+.jogo-situacao { text-align: right; }
+
+.placar { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 96px; }
+.gols {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    border-radius: var(--raio-pequeno);
+    background: var(--primaria);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+}
+.versus { color: var(--texto-secundario); font-weight: 700; }
+
+.form-placar { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; }
+.form-placar input {
+    width: 48px;
+    height: 36px;
+    padding: 4px;
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio-pequeno);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* ---------- 13. Classificação ---------- */
+.campeao {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    border-radius: var(--raio);
+    background: linear-gradient(135deg, #fff7db, #fde9a8);
+    border: 2px solid #e0b100;
+    color: #5b4300;
+    box-shadow: var(--sombra);
+}
+.campeao-trofeu { font-size: 44px; line-height: 1; }
+.campeao-rotulo { display: block; text-transform: uppercase; letter-spacing: 1.5px; font-size: 12px; font-weight: 800; }
+.campeao-nome { display: block; font-size: 26px; line-height: 1.25; }
+.campeao-detalhe { font-size: 14px; }
+
+.tabela-classificacao td { font-size: 15px; }
+.tabela-classificacao .equipe { font-weight: 600; }
+.tabela-classificacao .destaque { font-weight: 800; color: var(--primaria); }
+.tabela-classificacao th.destaque { color: var(--primaria); }
+
+.posicao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #eef2f8;
+    color: #334155;
+    font-weight: 800;
+}
+.tabela-classificacao tr.lider td { background: #fff8e1; }
+.tabela-classificacao tr.lider:hover td { background: #fff3cc; }
+.tabela-classificacao tr.lider .posicao { background: #e0b100; color: #fff; }
+.positivo { color: var(--sucesso); font-weight: 600; }
+.negativo { color: var(--perigo); font-weight: 600; }
+
+/* ---------- 14. Telas menores ---------- */
+@media (max-width: 1000px) {
+    .duas-colunas { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+    main { padding: 16px 14px 32px; }
+    .topo-conteudo { padding: 0 14px; }
+    .marca { font-size: 16px; }
+    .formulario { grid-template-columns: 1fr; }
+    .indicadores { grid-template-columns: 1fr; }
+    .jogo { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .jogo-situacao { display: none; }
+}

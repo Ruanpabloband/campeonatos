@@ -2,62 +2,83 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(${equipe.nome})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: menu}"></header>
+<header th:replace="~{fragments/layout :: menu('equipes')}"></header>
 
 <main>
-    <div class="cabecalho">
-        <h1 th:text="${equipe.nome}">Leões do Semiárido</h1>
-        <a class="botao" th:href="@{/equipes/{id}/editar(id=${equipe.id})}">Editar equipe</a>
-    </div>
-
     <div th:replace="~{fragments/layout :: mensagens}"></div>
 
-    <p class="info">
-        <span>Técnico: <strong th:text="${equipe.nomeTecnico}">João Silva</strong></span>
-        <span>Cidade: <strong th:text="${equipe.cidade} ?: '—'">Mossoró</strong></span>
-        <span>Atletas: <strong th:text="${equipe.quantidadeAtletas()}">8</strong></span>
-    </p>
-
-    <h2>Atletas</h2>
-
-    <p th:if="${#lists.isEmpty(equipe.atletas)}">Nenhum atleta cadastrado nesta equipe.</p>
-
-    <table th:unless="${#lists.isEmpty(equipe.atletas)}">
-        <thead>
-        <tr>
-            <th>Nome</th>
-            <th>Documento</th>
-            <th>Nascimento</th>
-            <th>Camisa</th>
-            <th>Ações</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="a : ${equipe.atletas}">
-            <td th:text="${a.nome}">Maria Souza</td>
-            <td th:text="${a.documento}">2023010001</td>
-            <td th:text="${a.dataNascimento != null} ? ${#temporals.format(a.dataNascimento, 'dd/MM/yyyy')} : '—'">01/02/2003</td>
-            <td th:text="${a.numeroCamisa} ?: '—'">10</td>
-            <td class="acoes">
-                <a th:href="@{/equipes/{e}/atletas/{id}/editar(e=${equipe.id}, id=${a.id})}">Editar</a>
-                <form th:action="@{/equipes/{e}/atletas/{id}/excluir(e=${equipe.id}, id=${a.id})}" method="post">
-                    <button type="submit" class="perigo" onclick="return confirm('Excluir este atleta?')">Excluir</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-
-    <h2>Adicionar atleta</h2>
-
-    <form th:object="${atleta}" th:action="@{/equipes/{id}/atletas(id=${equipe.id})}"
-          method="post" class="formulario">
-        <th:block th:replace="~{atletas/form :: campos}"></th:block>
-        <div class="botoes">
-            <button type="submit" class="botao">Adicionar</button>
-            <a th:href="@{/equipes}">Voltar para equipes</a>
+    <div class="cabecalho">
+        <div class="titulo">
+            <a class="trilha" th:href="@{/equipes}">&larr; Equipes</a>
+            <h1 th:text="${equipe.nome}">Leões do Semiárido</h1>
+            <p class="subtitulo">
+                Técnico: <strong th:text="${equipe.nomeTecnico}">João Silva</strong>
+                · Cidade: <strong th:text="${equipe.cidade} ?: '—'">Mossoró</strong>
+            </p>
         </div>
-    </form>
+        <div class="cabecalho-acoes">
+            <a class="botao botao-secundario" th:href="@{/equipes/{id}/editar(id=${equipe.id})}">Editar equipe</a>
+        </div>
+    </div>
+
+    <div class="duas-colunas">
+        <!-- Atletas da equipe -->
+        <section class="card">
+            <div class="card-cabecalho">
+                <h2>Atletas</h2>
+                <span class="contador" th:text="${equipe.quantidadeAtletas()} + ' atleta(s)'">5 atleta(s)</span>
+            </div>
+
+            <div class="vazio vazio-compacto" th:if="${#lists.isEmpty(equipe.atletas)}">
+                <p class="vazio-titulo">Nenhum atleta nesta equipe ainda</p>
+                <p>Use o formulário "Adicionar atleta" para cadastrar o primeiro.</p>
+            </div>
+
+            <div class="tabela-rolagem" th:unless="${#lists.isEmpty(equipe.atletas)}">
+                <table class="tabela">
+                    <thead>
+                    <tr>
+                        <th class="num">Camisa</th>
+                        <th>Nome</th>
+                        <th>Documento</th>
+                        <th>Nascimento</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${equipe.atletas}">
+                        <td class="num"><span class="camisa" th:text="${a.numeroCamisa} ?: '—'">10</span></td>
+                        <td th:text="${a.nome}">Maria Souza</td>
+                        <td class="mono" th:text="${a.documento}">2023010001</td>
+                        <td th:text="${a.dataNascimento != null} ? ${#temporals.format(a.dataNascimento, 'dd/MM/yyyy')} : '—'">01/02/2003</td>
+                        <td class="acoes">
+                            <a class="botao botao-secundario botao-pequeno"
+                               th:href="@{/equipes/{e}/atletas/{id}/editar(e=${equipe.id}, id=${a.id})}">Editar</a>
+                            <form th:action="@{/equipes/{e}/atletas/{id}/excluir(e=${equipe.id}, id=${a.id})}" method="post">
+                                <button type="submit" class="botao botao-perigo botao-pequeno"
+                                        onclick="return confirm('Excluir este atleta?')">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Adicionar atleta -->
+        <section class="card">
+            <div class="card-cabecalho">
+                <h2>Adicionar atleta</h2>
+            </div>
+            <form th:object="${atleta}" th:action="@{/equipes/{id}/atletas(id=${equipe.id})}"
+                  method="post" class="formulario formulario-coluna">
+                <th:block th:replace="~{atletas/form :: campos}"></th:block>
+                <div class="botoes">
+                    <button type="submit" class="botao">Adicionar atleta</button>
+                </div>
+            </form>
+        </section>
+    </div>
 </main>
 </body>
 </html>

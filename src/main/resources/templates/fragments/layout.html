@@ -1,26 +1,71 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--
+    Fragmentos reaproveitados por todas as telas.
+    Uso: th:replace="~{fragments/layout :: nomeDoFragmento(parametros)}"
+-->
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${titulo} + ' · Campeonatos'">Campeonatos</title>
+    <title th:text="${titulo} + ' · Campeonatos UFERSA'">Campeonatos UFERSA</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 
-<header th:fragment="menu" class="topo">
-    <strong>Campeonatos</strong>
-    <nav>
-        <a th:href="@{/campeonatos}">Campeonatos</a>
-        <a th:href="@{/equipes}">Equipes</a>
-        <!-- Inscrições: acessadas pela ação "Inscrições" de cada campeonato -->
-    </nav>
+<!-- Menu superior. "ativo" = 'campeonatos' ou 'equipes' (destaca o link da seção atual). -->
+<header th:fragment="menu(ativo)" class="topo">
+    <div class="topo-conteudo">
+        <span class="marca">Campeonatos UFERSA</span>
+        <nav class="menu">
+            <a th:href="@{/campeonatos}" th:classappend="${ativo == 'campeonatos'} ? 'ativo'">Campeonatos</a>
+            <a th:href="@{/equipes}" th:classappend="${ativo == 'equipes'} ? 'ativo'">Equipes</a>
+        </nav>
+    </div>
 </header>
 
-<div th:fragment="mensagens">
-    <p class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}"></p>
-    <p class="alerta erro" th:if="${erro}" th:text="${erro}"></p>
+<!-- Mensagens de sucesso/erro enviadas pelos controllers (flash attributes). -->
+<div th:fragment="mensagens" class="mensagens">
+    <div class="alerta alerta-sucesso" role="status" th:if="${sucesso}">
+        <strong>Pronto!</strong> <span th:text="${sucesso}">Operação realizada.</span>
+    </div>
+    <div class="alerta alerta-erro" role="alert" th:if="${erro}">
+        <strong>Não foi possível concluir.</strong> <span th:text="${erro}">Mensagem da regra de negócio.</span>
+    </div>
 </div>
+
+<!--
+    Badge colorido da situação. Funciona com os três enums (campeonato, inscrição, partida),
+    pois todos têm name() e getDescricao(). Ex.: EM_ANDAMENTO -> classe "badge-em_andamento".
+-->
+<span th:fragment="badge(situacao)" class="badge"
+      th:classappend="'badge-' + ${#strings.toLowerCase(situacao.name())}"
+      th:text="${situacao.descricao}">Situação</span>
+
+<!-- Título das telas de um campeonato (inscrições, partidas, classificação). -->
+<div th:fragment="tituloCampeonato(campeonato)" class="titulo">
+    <a class="trilha" th:href="@{/campeonatos}">&larr; Campeonatos</a>
+    <h1>
+        <span th:text="${campeonato.nome}">Copa UFERSA</span>
+        <span th:replace="~{fragments/layout :: badge(${campeonato.situacao})}"></span>
+    </h1>
+    <p class="subtitulo"
+       th:text="${campeonato.modalidade} + ' · início em ' + ${#temporals.format(campeonato.dataInicio, 'dd/MM/yyyy')}">
+        Futsal · início em 10/12/2026</p>
+</div>
+
+<!--
+    Abas de navegação dentro de um campeonato. "aba" = 'inscricoes', 'partidas' ou 'classificacao'.
+    Partidas e Classificação aparecem depois que o campeonato é iniciado.
+-->
+<nav th:fragment="abasCampeonato(campeonato, aba)" class="abas"
+     th:with="iniciado=${campeonato.situacao.name() == 'EM_ANDAMENTO' or campeonato.situacao.name() == 'ENCERRADO'}">
+    <a th:href="@{/campeonatos/{id}/inscricoes(id=${campeonato.id})}"
+       th:classappend="${aba == 'inscricoes'} ? 'ativa'">Inscrições</a>
+    <a th:if="${iniciado or aba != 'inscricoes'}" th:href="@{/campeonatos/{id}/partidas(id=${campeonato.id})}"
+       th:classappend="${aba == 'partidas'} ? 'ativa'">Partidas</a>
+    <a th:if="${iniciado or aba != 'inscricoes'}" th:href="@{/campeonatos/{id}/classificacao(id=${campeonato.id})}"
+       th:classappend="${aba == 'classificacao'} ? 'ativa'">Classificação</a>
+</nav>
 
 </body>
 </html>

@@ -2,45 +2,58 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Equipes')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: menu}"></header>
+<header th:replace="~{fragments/layout :: menu('equipes')}"></header>
 
 <main>
-    <div class="cabecalho">
-        <h1>Equipes</h1>
-        <a class="botao" th:href="@{/equipes/novo}">Nova equipe</a>
-    </div>
-
     <div th:replace="~{fragments/layout :: mensagens}"></div>
 
-    <p th:if="${#lists.isEmpty(equipes)}">Nenhuma equipe cadastrada.</p>
+    <div class="cabecalho">
+        <div class="titulo">
+            <h1>Equipes</h1>
+            <p class="subtitulo">Equipes e seus atletas. Uma equipe pode se inscrever em vários campeonatos.</p>
+        </div>
+        <div class="cabecalho-acoes">
+            <a class="botao" th:href="@{/equipes/novo}">+ Nova equipe</a>
+        </div>
+    </div>
 
-    <table th:unless="${#lists.isEmpty(equipes)}">
-        <thead>
-        <tr>
-            <th>Nome</th>
-            <th>Técnico</th>
-            <th>Cidade</th>
-            <th>Atletas</th>
-            <th>Ações</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="e : ${equipes}">
-            <td th:text="${e.nome}">Leões do Semiárido</td>
-            <td th:text="${e.nomeTecnico}">João Silva</td>
-            <td th:text="${e.cidade} ?: '—'">Mossoró</td>
-            <td th:text="${e.quantidadeAtletas()}">8</td>
-            <td class="acoes">
-                <a th:href="@{/equipes/{id}/editar(id=${e.id})}">Editar</a>
-                <a th:href="@{/equipes/{id}(id=${e.id})}">Atletas</a>
-                <form th:action="@{/equipes/{id}/excluir(id=${e.id})}" method="post">
-                    <button type="submit" class="perigo"
-                            onclick="return confirm('Excluir esta equipe? Os atletas dela também serão excluídos.')">Excluir</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+    <div class="vazio" th:if="${#lists.isEmpty(equipes)}">
+        <p class="vazio-titulo">Nenhuma equipe cadastrada ainda</p>
+        <p>Cadastre uma equipe e depois adicione os atletas dela.</p>
+        <a class="botao" th:href="@{/equipes/novo}">Cadastrar equipe</a>
+    </div>
+
+    <section class="card" th:unless="${#lists.isEmpty(equipes)}">
+        <div class="tabela-rolagem">
+            <table class="tabela">
+                <thead>
+                <tr>
+                    <th>Equipe</th>
+                    <th>Técnico</th>
+                    <th>Cidade</th>
+                    <th class="num">Atletas</th>
+                    <th class="col-acoes">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${equipes}">
+                    <td><a class="link-forte" th:href="@{/equipes/{id}(id=${e.id})}" th:text="${e.nome}">Leões</a></td>
+                    <td th:text="${e.nomeTecnico}">João Silva</td>
+                    <td th:text="${e.cidade} ?: '—'">Mossoró</td>
+                    <td class="num" th:text="${e.quantidadeAtletas()}">8</td>
+                    <td class="acoes">
+                        <a class="botao botao-secundario botao-pequeno" th:href="@{/equipes/{id}(id=${e.id})}">Atletas</a>
+                        <a class="botao botao-secundario botao-pequeno" th:href="@{/equipes/{id}/editar(id=${e.id})}">Editar</a>
+                        <form th:action="@{/equipes/{id}/excluir(id=${e.id})}" method="post">
+                            <button type="submit" class="botao botao-perigo botao-pequeno"
+                                    onclick="return confirm('Excluir esta equipe? Os atletas dela também serão excluídos.')">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </main>
 </body>
 </html>
