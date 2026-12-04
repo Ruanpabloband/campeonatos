@@ -3,6 +3,7 @@ package br.ufersa.campeonatos.service;
 import br.ufersa.campeonatos.exception.RegraNegocioException;
 import br.ufersa.campeonatos.model.Equipe;
 import br.ufersa.campeonatos.repository.EquipeRepository;
+import br.ufersa.campeonatos.repository.InscricaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +14,11 @@ import java.util.List;
 public class EquipeService {
 
     private final EquipeRepository repository;
+    private final InscricaoRepository inscricaoRepository;
 
-    public EquipeService(EquipeRepository repository) {
+    public EquipeService(EquipeRepository repository, InscricaoRepository inscricaoRepository) {
         this.repository = repository;
+        this.inscricaoRepository = inscricaoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -58,7 +61,13 @@ public class EquipeService {
     /** Composição: os atletas da equipe são excluídos junto (cascade + orphanRemoval). */
     @Transactional
     public void excluir(Long id) {
-        repository.delete(buscarPorId(id));
+        Equipe equipe = buscarPorId(id);
+        // A inscrição guarda o histórico da equipe no campeonato; apagar a equipe a deixaria órfã.
+        if (inscricaoRepository.existsByEquipeId(id)) {
+            throw new RegraNegocioException(
+                    "A equipe " + equipe.getNome() + " tem inscrição em campeonato e não pode ser excluída.");
+        }
+        repository.delete(equipe);
     }
 
     /** idAtual = null no cadastro; na edição, a própria equipe não conta como repetida. */

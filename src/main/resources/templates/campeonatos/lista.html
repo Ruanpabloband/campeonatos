@@ -36,6 +36,7 @@
             <td><span class="situacao" th:text="${c.situacao.descricao}">Em planejamento</span></td>
             <td class="acoes">
                 <a th:if="${c.podeSerEditado()}" th:href="@{/campeonatos/{id}/editar(id=${c.id})}">Editar</a>
+                <a th:href="@{/campeonatos/{id}/inscricoes(id=${c.id})}">Inscrições</a>
 
                 <form th:if="${c.situacao.name() == 'EM_PLANEJAMENTO'}"
                       th:action="@{/campeonatos/{id}/abrir-inscricoes(id=${c.id})}" method="post">
