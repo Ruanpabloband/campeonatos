@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${campeonato.id == null ? 'Novo campeonato' : 'Editar campeonato'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <h1 th:text="${campeonato.id == null} ? 'Novo campeonato' : 'Editar campeonato'">Novo campeonato</h1>
+
+    <form th:object="${campeonato}"
+          th:action="${campeonato.id == null} ? @{/campeonatos} : @{/campeonatos/{id}(id=${campeonato.id})}"
+          method="post" class="formulario">
+
+        <label>Nome
+            <input type="text" th:field="*{nome}" maxlength="100">
+            <span class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
+        </label>
+
+        <label>Modalidade
+            <input type="text" th:field="*{modalidade}" maxlength="50" placeholder="Futsal">
+            <span class="erro-campo" th:if="${#fields.hasErrors('modalidade')}" th:errors="*{modalidade}"></span>
+        </label>
+
+        <label>Data de início
+            <input type="date" th:field="*{dataInicio}">
+            <span class="erro-campo" th:if="${#fields.hasErrors('dataInicio')}" th:errors="*{dataInicio}"></span>
+        </label>
+
+        <label>Mínimo de atletas por equipe (RN02)
+            <input type="number" th:field="*{minAtletasPorEquipe}" min="1">
+            <span class="erro-campo" th:if="${#fields.hasErrors('minAtletasPorEquipe')}" th:errors="*{minAtletasPorEquipe}"></span>
+        </label>
+
+        <label>Mínimo de equipes aprovadas para iniciar (RN04)
+            <input type="number" th:field="*{minEquipes}" min="2">
+            <span class="erro-campo" th:if="${#fields.hasErrors('minEquipes')}" th:errors="*{minEquipes}"></span>
+        </label>
+
+        <div class="botoes">
+            <button type="submit" class="botao">Salvar</button>
+            <a th:href="@{/campeonatos}">Voltar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
