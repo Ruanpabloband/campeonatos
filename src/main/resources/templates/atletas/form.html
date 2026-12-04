@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Editar atleta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <h1>Editar atleta</h1>
+    <p>Equipe: <strong th:text="${equipe.nome}">Leões do Semiárido</strong></p>
+
+    <form th:object="${atleta}"
+          th:action="@{/equipes/{e}/atletas/{id}(e=${equipe.id}, id=${atleta.id})}"
+          method="post" class="formulario">
+
+        <!-- Campos reaproveitados pelo formulário "Adicionar atleta" em equipes/detalhes.html -->
+        <th:block th:fragment="campos">
+            <label>Nome
+                <input type="text" th:field="*{nome}" maxlength="100">
+                <span class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
+            </label>
+
+            <label>Documento (CPF ou matrícula)
+                <input type="text" th:field="*{documento}" maxlength="20">
+                <span class="erro-campo" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></span>
+            </label>
+
+            <label>Data de nascimento (opcional)
+                <input type="date" th:field="*{dataNascimento}">
+                <span class="erro-campo" th:if="${#fields.hasErrors('dataNascimento')}" th:errors="*{dataNascimento}"></span>
+            </label>
+
+            <label>Número da camisa (opcional)
+                <input type="number" th:field="*{numeroCamisa}" min="0" max="99">
+                <span class="erro-campo" th:if="${#fields.hasErrors('numeroCamisa')}" th:errors="*{numeroCamisa}"></span>
+            </label>
+        </th:block>
+
+        <div class="botoes">
+            <button type="submit" class="botao">Salvar</button>
+            <a th:href="@{/equipes/{id}(id=${equipe.id})}">Voltar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
