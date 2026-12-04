@@ -22,4 +22,11 @@ button, .botao { cursor: pointer; padding: 6px 12px; border: 1px solid #1d3557; 
 .erro-campo { color: #c0392b; font-weight: 400; font-size: 13px; }
 .botoes { display: flex; gap: 16px; align-items: center; }
 h2 { margin-top: 32px; }
+.iniciar { margin-top: 24px; }
+.partidas td { width: 25%; }
+.partidas .mandante { text-align: right; font-weight: 600; }
+.partidas .visitante { font-weight: 600; }
+.partidas .placar { text-align: center; }
+.form-placar { display: inline-flex; gap: 8px; align-items: center; margin: 0; }
+.form-placar input { width: 56px; padding: 6px; border: 1px solid #cbd2d9; border-radius: 6px; text-align: center; }
 .info { display: flex; gap: 32px; flex-wrap: wrap; background: #fff; padding: 14px 18px; border-radius: 8px; }

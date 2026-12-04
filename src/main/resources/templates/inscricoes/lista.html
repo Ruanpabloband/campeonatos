@@ -42,7 +42,18 @@
     </th:block>
     <p th:unless="${campeonato.aceitaInscricoes()}" class="alerta">
         As inscrições deste campeonato não estão abertas.
+        <a th:if="${campeonato.situacao.name() == 'EM_ANDAMENTO' or campeonato.situacao.name() == 'ENCERRADO'}"
+           th:href="@{/campeonatos/{id}/partidas(id=${campeonato.id})}">Ver partidas</a>
     </p>
+
+    <!-- RN04 + RF05: iniciar fecha as inscrições e gera a tabela -->
+    <form th:if="${campeonato.aceitaInscricoes()}" th:action="@{/campeonatos/{id}/iniciar(id=${campeonato.id})}"
+          method="post" class="iniciar">
+        <button type="submit" class="botao"
+                onclick="return confirm('Iniciar o campeonato? As inscrições serão encerradas e a tabela de partidas será gerada.')">
+            Iniciar campeonato
+        </button>
+    </form>
 
     <h2>Inscrições</h2>
 

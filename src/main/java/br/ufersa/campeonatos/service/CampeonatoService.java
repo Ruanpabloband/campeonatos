@@ -2,7 +2,12 @@ package br.ufersa.campeonatos.service;
 
 import br.ufersa.campeonatos.exception.RegraNegocioException;
 import br.ufersa.campeonatos.model.Campeonato;
+import br.ufersa.campeonatos.model.Equipe;
+import br.ufersa.campeonatos.model.Inscricao;
+import br.ufersa.campeonatos.model.Partida;
+import br.ufersa.campeonatos.model.SituacaoInscricao;
 import br.ufersa.campeonatos.repository.CampeonatoRepository;
+import br.ufersa.campeonatos.repository.InscricaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,16 +15,25 @@ import java.util.List;
 
 /**
  * RF01: cadastrar, consultar, editar e excluir campeonato,
- * incluindo a alteração da situação (abrir inscrições e cancelar).
- * "Iniciar" e "encerrar" entram na Parte 5 (RN04 e RN06).
+ * incluindo a alteração da situação (abrir inscrições, iniciar e cancelar).
+ * "Encerrar" entra na Parte 5 (RN06).
+ *
+ * Usa InscricaoRepository (e não InscricaoService) porque InscricaoService
+ * já depende deste service: assim não há dependência circular.
  */
 @Service
 public class CampeonatoService {
 
     private final CampeonatoRepository repository;
+    private final InscricaoRepository inscricaoRepository;
+    private final PartidaService partidaService;
 
-    public CampeonatoService(CampeonatoRepository repository) {
+    public CampeonatoService(CampeonatoRepository repository,
+                             InscricaoRepository inscricaoRepository,
+                             PartidaService partidaService) {
         this.repository = repository;
+        this.inscricaoRepository = inscricaoRepository;
+        this.partidaService = partidaService;
     }
 
     @Transactional(readOnly = true)
@@ -67,6 +81,26 @@ public class CampeonatoService {
     @Transactional
     public void abrirInscricoes(Long id) {
         buscarPorId(id).abrirInscricoes();
+    }
+
+    /**
+     * RN04 + RF05: inicia o campeonato e gera a tabela, numa única transação.
+     * Se a geração falhar, a exceção desfaz tudo e o campeonato continua
+     * com as inscrições abertas.
+     */
+    @Transactional
+    public List<Partida> iniciar(Long id) {
+        Campeonato campeonato = buscarPorId(id);
+        long aprovadas = inscricaoRepository.countByCampeonatoIdAndSituacao(id, SituacaoInscricao.APROVADA);
+        long pendentes = inscricaoRepository.countByCampeonatoIdAndSituacao(id, SituacaoInscricao.PENDENTE);
+        campeonato.iniciar(aprovadas, pendentes);
+
+        List<Equipe> equipes = inscricaoRepository
+                .findByCampeonatoIdAndSituacaoOrderByDataInscricao(id, SituacaoInscricao.APROVADA)
+                .stream()
+                .map(Inscricao::getEquipe)
+                .toList();
+        return partidaService.gerarTabela(campeonato, equipes);
     }
 
     @Transactional

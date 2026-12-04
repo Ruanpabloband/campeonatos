@@ -2,7 +2,9 @@ package br.ufersa.campeonatos.controller;
 
 import br.ufersa.campeonatos.exception.RegraNegocioException;
 import br.ufersa.campeonatos.model.Campeonato;
+import br.ufersa.campeonatos.model.Partida;
 import br.ufersa.campeonatos.service.CampeonatoService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/campeonatos")
@@ -86,6 +90,15 @@ public class CampeonatoController {
         return "redirect:/campeonatos";
     }
 
+    // RN04 + RF05: botão fica na tela de inscrições
+    @PostMapping("/{id}/iniciar")
+    public String iniciar(@PathVariable Long id, RedirectAttributes redirect) {
+        List<Partida> partidas = service.iniciar(id);
+        redirect.addFlashAttribute("sucesso",
+                "Campeonato iniciado: " + partidas.size() + " partidas geradas.");
+        return "redirect:/campeonatos/{id}/partidas";
+    }
+
     @PostMapping("/{id}/cancelar")
     public String cancelar(@PathVariable Long id, RedirectAttributes redirect) {
         service.cancelar(id);
@@ -93,10 +106,16 @@ public class CampeonatoController {
         return "redirect:/campeonatos";
     }
 
-    /** Qualquer violação de regra volta para a lista com a mensagem de erro. */
+    /**
+     * Qualquer violação de regra volta para a lista com a mensagem de erro.
+     * Exceção: erro ao iniciar volta para a tela de inscrições, onde fica o botão.
+     */
     @ExceptionHandler(RegraNegocioException.class)
-    public String tratarRegra(RegraNegocioException e, RedirectAttributes redirect) {
+    public String tratarRegra(RegraNegocioException e, HttpServletRequest request, RedirectAttributes redirect) {
         redirect.addFlashAttribute("erro", e.getMessage());
+        if (request.getRequestURI().endsWith("/iniciar")) {
+            return "redirect:/campeonatos/{id}/inscricoes";
+        }
         return "redirect:/campeonatos";
     }
 }

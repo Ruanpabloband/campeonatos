@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Partidas - ' + ${campeonato.nome})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main>
+    <div class="cabecalho">
+        <h1 th:text="'Partidas: ' + ${campeonato.nome}">Partidas: Copa UFERSA</h1>
+        <a th:href="@{/campeonatos}">Voltar para campeonatos</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <p class="info">
+        <span>Modalidade: <strong th:text="${campeonato.modalidade}">Futsal</strong></span>
+        <span>Situação: <strong th:text="${campeonato.situacao.descricao}">Em andamento</strong></span>
+        <span><a th:href="@{/campeonatos/{id}/inscricoes(id=${campeonato.id})}">Ver inscrições</a></span>
+    </p>
+
+    <p th:if="${rodadas.isEmpty()}">Nenhuma partida. A tabela é gerada ao iniciar o campeonato.</p>
+
+    <section th:each="rodada : ${rodadas}">
+        <h2 th:text="'Rodada ' + ${rodada.key}">Rodada 1</h2>
+        <table class="partidas">
+            <tbody>
+            <tr th:each="p : ${rodada.value}">
+                <td class="mandante" th:text="${p.mandante.nome}">Equipe A</td>
+
+                <!-- Agendada (e campeonato em andamento): formulário do placar -->
+                <td class="placar" th:if="${p.estaAgendada() and campeonato.estaEmAndamento()}">
+                    <form th:action="@{/partidas/{id}/resultado(id=${p.id})}" method="post" class="form-placar">
+                        <input type="number" name="golsMandante" min="0" required aria-label="Gols do mandante">
+                        <span>x</span>
+                        <input type="number" name="golsVisitante" min="0" required aria-label="Gols do visitante">
+                        <button type="submit">Registrar</button>
+                    </form>
+                </td>
+
+                <!-- Finalizada: placar -->
+                <td class="placar" th:unless="${p.estaAgendada() and campeonato.estaEmAndamento()}">
+                    <strong th:if="${!p.estaAgendada()}"
+                            th:text="${p.golsMandante} + ' x ' + ${p.golsVisitante}">2 x 1</strong>
+                    <span th:if="${p.estaAgendada()}">x</span>
+                </td>
+
+                <td class="visitante" th:text="${p.visitante.nome}">Equipe B</td>
+                <td><span class="situacao" th:text="${p.situacao.descricao}">Agendada</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

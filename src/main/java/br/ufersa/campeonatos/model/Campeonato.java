@@ -73,6 +73,33 @@ public class Campeonato {
         situacao = SituacaoCampeonato.INSCRICOES_ABERTAS;
     }
 
+    /**
+     * Transição: Inscrições abertas -> Em andamento.
+     * RN04: exige o mínimo de equipes aprovadas e nenhuma inscrição pendente.
+     * As contagens vêm do service, que consulta o banco.
+     */
+    public void iniciar(long equipesAprovadas, long inscricoesPendentes) {
+        if (situacao != SituacaoCampeonato.INSCRICOES_ABERTAS) {
+            throw new RegraNegocioException(
+                    "Só é possível iniciar um campeonato com as inscrições abertas.");
+        }
+        if (inscricoesPendentes > 0) {
+            throw new RegraNegocioException(
+                    "Há inscrições pendentes: aprove ou recuse antes de iniciar.");
+        }
+        if (equipesAprovadas < minEquipes) {
+            throw new RegraNegocioException(
+                    "O campeonato precisa de no mínimo " + minEquipes + " equipes aprovadas para iniciar"
+                            + " (aprovadas: " + equipesAprovadas + ").");
+        }
+        situacao = SituacaoCampeonato.EM_ANDAMENTO;
+    }
+
+    /** RF06: resultados só podem ser registrados com o campeonato em andamento. */
+    public boolean estaEmAndamento() {
+        return situacao == SituacaoCampeonato.EM_ANDAMENTO;
+    }
+
     /** Transição: qualquer estado anterior ao encerramento -> Cancelado. */
     public void cancelar() {
         if (situacao == SituacaoCampeonato.ENCERRADO || situacao == SituacaoCampeonato.CANCELADO) {
