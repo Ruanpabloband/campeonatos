@@ -51,9 +51,10 @@
                 <tbody>
                 <!-- Líder realçado quando já há jogos (com 0 jogos todos estão empatados) -->
                 <tr th:each="l, status : ${linhas}"
-                    th:classappend="${status.first and l.jogos > 0} ? 'lider'">
+                    th:classappend="${l.jogos > 0} ? (${status.first} ? 'lider' : (${status.index == 1} ? 'podio-2' : (${status.index == 2} ? 'podio-3' : '')))">
                     <td class="num"><span class="posicao" th:text="${status.count}">1</span></td>
-                    <td class="equipe" th:text="${l.equipe.nome}">Equipe A</td>
+                    <td class="equipe"><div class="equipe-celula"><span th:replace="~{fragments/layout :: escudo(${l.equipe}, 'pequeno')}"></span>
+                        <span th:text="${l.equipe.nome}">Equipe A</span></div></td>
                     <td class="num destaque" th:text="${l.pontos}">7</td>
                     <td class="num" th:text="${l.jogos}">3</td>
                     <td class="num" th:text="${l.vitorias}">2</td>

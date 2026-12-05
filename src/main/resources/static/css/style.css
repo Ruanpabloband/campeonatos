@@ -56,7 +56,7 @@ a { color: var(--primaria); }
 
 /* ---------- 3. Menu ---------- */
 .topo {
-    background: var(--primaria);
+    background: linear-gradient(100deg, #14286a 0%, var(--primaria) 55%, #2a4db3 100%);
     color: #fff;
     box-shadow: 0 2px 6px rgba(15, 23, 42, .15);
 }
@@ -71,7 +71,28 @@ a { color: var(--primaria); }
     justify-content: space-between;
 }
 
-.marca { font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+.marca-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #fbbf24;
+    color: #14286a;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+}
+.marca-destaque { color: #fcd34d; }
 
 .menu { display: flex; gap: 4px; }
 .menu a {
@@ -168,6 +189,14 @@ a { color: var(--primaria); }
 
 .botao-pequeno { padding: 5px 10px; font-size: 13px; }
 
+/* Sucesso: verde sólido (aprovar) */
+.botao-sucesso { background: var(--sucesso); border-color: var(--sucesso); color: #fff; }
+.botao-sucesso:hover { background: #116632; border-color: #116632; }
+
+/* Fantasma: só texto, para ações secundárias que não devem chamar atenção */
+.botao-fantasma { padding-left: 8px; padding-right: 8px; background: transparent; border-color: transparent; color: var(--texto-secundario); }
+.botao-fantasma:hover { background: #f1f5f9; border-color: var(--borda); color: var(--texto); }
+
 /* ---------- 7. Cards e tabelas ---------- */
 .card {
     background: var(--superficie);
@@ -212,7 +241,7 @@ a { color: var(--primaria); }
 .tabela tbody tr:hover td { background: #f7f9fd; }
 
 .tabela .num { text-align: center; width: 1%; white-space: nowrap; }
-.tabela .col-acoes { text-align: right; }
+.tabela .col-acoes { text-align: right; width: 1%; white-space: nowrap; }
 
 /* Ações agrupadas à direita */
 .acoes {
@@ -223,6 +252,7 @@ a { color: var(--primaria); }
     flex-wrap: wrap;
 }
 .acoes form { margin: 0; }
+.col-acoes .acoes { flex-wrap: nowrap; }
 
 /* Equipe: atletas à esquerda, formulário à direita */
 .duas-colunas {
@@ -244,6 +274,34 @@ a { color: var(--primaria); }
     font-weight: 700;
     font-size: 13px;
 }
+
+/* Escudo da equipe (iniciais coloridas) */
+.escudo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15);
+}
+.escudo-pequeno { width: 28px; height: 28px; border-radius: 8px; font-size: 11px; }
+.escudo-grande { width: 48px; height: 48px; border-radius: 13px; font-size: 18px; }
+.escudo-cor-0 { background: linear-gradient(135deg, #2563eb, #1e40af); }
+.escudo-cor-1 { background: linear-gradient(135deg, #dc2626, #991b1b); }
+.escudo-cor-2 { background: linear-gradient(135deg, #059669, #065f46); }
+.escudo-cor-3 { background: linear-gradient(135deg, #d97706, #92400e); }
+.escudo-cor-4 { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+.escudo-cor-5 { background: linear-gradient(135deg, #0891b2, #155e75); }
+
+.equipe-celula { display: flex; align-items: center; gap: 10px; }
+
+.icone-modalidade { font-size: 1em; line-height: 1; }
 
 /* ---------- 8. Badges de situação ---------- */
 .badge {
@@ -355,10 +413,85 @@ h1 .badge { font-size: 13px; }
     padding: 14px 18px;
 }
 .indicador-ok { border-left-color: #22a355; }
+.indicador-azul { border-left-color: #3b82f6; }
+.indicador-roxo { border-left-color: #8b5cf6; }
+.indicadores-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .indicador-alerta { border-left-color: #eab308; }
 .indicador-rotulo { display: block; font-size: 13px; color: var(--texto-secundario); font-weight: 600; }
 .indicador-valor { font-size: 26px; line-height: 1.3; }
 .indicador-valor small { font-size: 14px; font-weight: 500; color: var(--texto-secundario); }
+
+/* ---------- 11b. Cards de campeonato ---------- */
+.grade-campeonatos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 20px;
+}
+.campeonato {
+    display: flex;
+    flex-direction: column;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-top: 4px solid var(--borda-forte);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    transition: box-shadow .15s, transform .15s;
+}
+.campeonato:hover { box-shadow: 0 6px 18px rgba(15, 23, 42, .1); transform: translateY(-2px); }
+.campeonato-inscricoes_abertas { border-top-color: #3b82f6; }
+.campeonato-em_andamento { border-top-color: #22a355; }
+.campeonato-encerrado { border-top-color: #8b5cf6; }
+.campeonato-cancelado { border-top-color: #ef4444; opacity: .8; }
+
+.campeonato-corpo { padding: 18px 20px 16px; flex: 1; }
+.campeonato-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.campeonato-topo .icone-modalidade {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--primaria-clara);
+    font-size: 22px;
+}
+.campeonato-nome { font-size: 18px; line-height: 1.3; }
+.campeonato-nome a { color: var(--texto); text-decoration: none; }
+.campeonato-nome a:hover { color: var(--primaria); }
+
+.campeonato-dados {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--borda);
+    border-bottom: 1px solid var(--borda);
+}
+.campeonato-dados dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--texto-secundario); }
+.campeonato-dados dd { margin: 2px 0 0; font-weight: 600; }
+
+.campeonato-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.campeonato-links a {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--primaria-clara);
+    color: var(--primaria);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.campeonato-links a:hover { background: var(--primaria); color: #fff; }
+
+.campeonato-rodape {
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-top: 1px solid var(--borda);
+    border-radius: 0 0 var(--raio) var(--raio);
+}
+.campeonato-rodape .espaco { flex: 1; }
 
 /* ---------- 12. Partidas ---------- */
 .progresso {
@@ -381,7 +514,7 @@ h1 .badge { font-size: 13px; }
 
 .jogo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 92px;
+    grid-template-columns: minmax(0, 1fr) 236px minmax(0, 1fr) 92px;
     align-items: center;
     gap: 12px;
     padding: 14px 18px;
@@ -390,8 +523,8 @@ h1 .badge { font-size: 13px; }
 .jogo:last-child { border-bottom: none; }
 .jogo:hover { background: #f7f9fd; }
 
-.time { font-weight: 600; overflow-wrap: anywhere; }
-.time-mandante { text-align: right; }
+.time { display: flex; align-items: center; gap: 10px; font-weight: 600; overflow-wrap: anywhere; }
+.time-mandante { justify-content: flex-end; text-align: right; }
 .jogo-situacao { text-align: right; }
 
 .placar { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 96px; }
@@ -459,12 +592,15 @@ h1 .badge { font-size: 13px; }
 .tabela-classificacao tr.lider td { background: #fff8e1; }
 .tabela-classificacao tr.lider:hover td { background: #fff3cc; }
 .tabela-classificacao tr.lider .posicao { background: #e0b100; color: #fff; }
+.tabela-classificacao tr.podio-2 .posicao { background: #94a3b8; color: #fff; }
+.tabela-classificacao tr.podio-3 .posicao { background: #c2773a; color: #fff; }
 .positivo { color: var(--sucesso); font-weight: 600; }
 .negativo { color: var(--perigo); font-weight: 600; }
 
 /* ---------- 14. Telas menores ---------- */
 @media (max-width: 1000px) {
     .duas-colunas { grid-template-columns: 1fr; }
+    .indicadores-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 700px) {
@@ -472,7 +608,11 @@ h1 .badge { font-size: 13px; }
     .topo-conteudo { padding: 0 14px; }
     .marca { font-size: 16px; }
     .formulario { grid-template-columns: 1fr; }
-    .indicadores { grid-template-columns: 1fr; }
+    .indicadores, .indicadores-4 { grid-template-columns: 1fr 1fr; }
+    .grade-campeonatos { grid-template-columns: 1fr; }
+    .marca-texto { display: none; }
+    .menu a { padding: 8px 10px; }
     .jogo { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .time .escudo { display: none; }
     .jogo-situacao { display: none; }
 }

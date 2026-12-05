@@ -15,7 +15,16 @@
 <!-- Menu superior. "ativo" = 'campeonatos' ou 'equipes' (destaca o link da seção atual). -->
 <header th:fragment="menu(ativo)" class="topo">
     <div class="topo-conteudo">
-        <span class="marca">Campeonatos UFERSA</span>
+        <a class="marca" th:href="@{/campeonatos}">
+            <span class="marca-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/>
+                    <path d="M17 6h2a2 2 0 0 1 0 4h-2M7 6H5a2 2 0 0 0 0 4h2"/>
+                </svg>
+            </span>
+            <span class="marca-texto">Campeonatos <span class="marca-destaque">UFERSA</span></span>
+        </a>
         <nav class="menu">
             <a th:href="@{/campeonatos}" th:classappend="${ativo == 'campeonatos'} ? 'ativo'">Campeonatos</a>
             <a th:href="@{/equipes}" th:classappend="${ativo == 'equipes'} ? 'ativo'">Equipes</a>
@@ -41,10 +50,31 @@
       th:classappend="'badge-' + ${#strings.toLowerCase(situacao.name())}"
       th:text="${situacao.descricao}">Situação</span>
 
+<!--
+    "Escudo" da equipe: iniciais da primeira e da última palavra do nome, com uma cor
+    escolhida pelo id (6 cores). Ex.: "Carcarás da Computação" -> "CC".
+    "tamanho" = '' (padrão), 'pequeno' ou 'grande'.
+-->
+<span th:fragment="escudo(equipe, tamanho)" class="escudo" aria-hidden="true"
+      th:with="partes=${#strings.arraySplit(equipe.nome, ' ')}"
+      th:classappend="'escudo-cor-' + ${equipe.id != null ? equipe.id % 6 : 0} + ' ' + (${tamanho} ? 'escudo-' + ${tamanho} : '')"
+      th:text="${#strings.toUpperCase(#strings.substring(partes[0], 0, 1)
+               + (partes.length > 1 ? #strings.substring(partes[partes.length - 1], 0, 1) : ''))}">CC</span>
+
+<!-- Ícone conforme a modalidade (texto livre). Modalidades desconhecidas ficam com o troféu. -->
+<span th:fragment="iconeModalidade(modalidade)" class="icone-modalidade" aria-hidden="true"
+      th:with="m=${#strings.toLowerCase(modalidade)}"
+      th:text="${#strings.contains(m, 'fut')} ? '⚽'
+             : (${#strings.contains(m, 'vôlei') or #strings.contains(m, 'volei')} ? '🏐'
+             : (${#strings.contains(m, 'basquet')} ? '🏀'
+             : (${#strings.contains(m, 'handebol')} ? '🤾'
+             : (${#strings.contains(m, 'tênis') or #strings.contains(m, 'tenis')} ? '🎾' : '🏆'))))">⚽</span>
+
 <!-- Título das telas de um campeonato (inscrições, partidas, classificação). -->
 <div th:fragment="tituloCampeonato(campeonato)" class="titulo">
     <a class="trilha" th:href="@{/campeonatos}">&larr; Campeonatos</a>
     <h1>
+        <span th:replace="~{fragments/layout :: iconeModalidade(${campeonato.modalidade})}"></span>
         <span th:text="${campeonato.nome}">Copa UFERSA</span>
         <span th:replace="~{fragments/layout :: badge(${campeonato.situacao})}"></span>
     </h1>

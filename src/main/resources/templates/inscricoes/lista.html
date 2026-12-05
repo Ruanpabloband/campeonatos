@@ -24,7 +24,7 @@
     <nav th:replace="~{fragments/layout :: abasCampeonato(${campeonato}, 'inscricoes')}"></nav>
 
     <div class="indicadores">
-        <div class="indicador">
+        <div class="indicador indicador-azul">
             <span class="indicador-rotulo">Mín. atletas por equipe <span class="dica">RN02</span></span>
             <strong class="indicador-valor" th:text="${campeonato.minAtletasPorEquipe}">5</strong>
         </div>
@@ -90,20 +90,21 @@
                 </thead>
                 <tbody>
                 <tr th:each="i : ${inscricoes}">
-                    <td><a class="link-forte" th:href="@{/equipes/{id}(id=${i.equipe.id})}" th:text="${i.equipe.nome}">Leões</a></td>
+                    <td><div class="equipe-celula"><span th:replace="~{fragments/layout :: escudo(${i.equipe}, '')}"></span>
+                        <a class="link-forte" th:href="@{/equipes/{id}(id=${i.equipe.id})}" th:text="${i.equipe.nome}">Leões</a></div></td>
                     <td th:text="${#temporals.format(i.dataInscricao, 'dd/MM/yyyy HH:mm')}">04/12/2026 10:30</td>
                     <td><span th:replace="~{fragments/layout :: badge(${i.situacao})}"></span></td>
-                    <td class="acoes">
+                    <td class="col-acoes"><div class="acoes">
                         <th:block th:if="${i.estaPendente() and campeonato.aceitaInscricoes()}">
                             <form th:action="@{/inscricoes/{id}/aprovar(id=${i.id})}" method="post">
-                                <button type="submit" class="botao botao-pequeno">Aprovar</button>
+                                <button type="submit" class="botao botao-sucesso botao-pequeno">Aprovar</button>
                             </form>
                             <form th:action="@{/inscricoes/{id}/recusar(id=${i.id})}" method="post">
-                                <button type="submit" class="botao botao-perigo botao-pequeno"
+                                <button type="submit" class="botao botao-perigo-contorno botao-pequeno"
                                         onclick="return confirm('Recusar esta inscrição?')">Recusar</button>
                             </form>
                         </th:block>
-                    </td>
+                    </div></td>
                 </tr>
                 </tbody>
             </table>

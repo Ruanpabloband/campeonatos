@@ -37,18 +37,19 @@
                 </thead>
                 <tbody>
                 <tr th:each="e : ${equipes}">
-                    <td><a class="link-forte" th:href="@{/equipes/{id}(id=${e.id})}" th:text="${e.nome}">Leões</a></td>
+                    <td><div class="equipe-celula"><span th:replace="~{fragments/layout :: escudo(${e}, '')}"></span>
+                        <a class="link-forte" th:href="@{/equipes/{id}(id=${e.id})}" th:text="${e.nome}">Leões</a></div></td>
                     <td th:text="${e.nomeTecnico}">João Silva</td>
                     <td th:text="${e.cidade} ?: '—'">Mossoró</td>
                     <td class="num" th:text="${e.quantidadeAtletas()}">8</td>
-                    <td class="acoes">
+                    <td class="col-acoes"><div class="acoes">
                         <a class="botao botao-secundario botao-pequeno" th:href="@{/equipes/{id}(id=${e.id})}">Atletas</a>
                         <a class="botao botao-secundario botao-pequeno" th:href="@{/equipes/{id}/editar(id=${e.id})}">Editar</a>
                         <form th:action="@{/equipes/{id}/excluir(id=${e.id})}" method="post">
-                            <button type="submit" class="botao botao-perigo botao-pequeno"
+                            <button type="submit" class="botao botao-perigo-contorno botao-pequeno"
                                     onclick="return confirm('Excluir esta equipe? Os atletas dela também serão excluídos.')">Excluir</button>
                         </form>
-                    </td>
+                    </div></td>
                 </tr>
                 </tbody>
             </table>

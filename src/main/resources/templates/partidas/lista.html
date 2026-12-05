@@ -48,7 +48,8 @@
             </div>
 
             <div class="jogo" th:each="p : ${rodada.value}">
-                <span class="time time-mandante" th:text="${p.mandante.nome}">Equipe A</span>
+                <span class="time time-mandante"><span th:text="${p.mandante.nome}">Equipe A</span>
+                    <span th:replace="~{fragments/layout :: escudo(${p.mandante}, 'pequeno')}"></span></span>
 
                 <!-- Agendada (e campeonato em andamento): formulário do placar -->
                 <form th:if="${p.estaAgendada() and campeonato.estaEmAndamento()}"
@@ -69,7 +70,8 @@
                     <span class="versus" th:if="${p.estaAgendada()}">x</span>
                 </div>
 
-                <span class="time time-visitante" th:text="${p.visitante.nome}">Equipe B</span>
+                <span class="time time-visitante"><span th:replace="~{fragments/layout :: escudo(${p.visitante}, 'pequeno')}"></span>
+                    <span th:text="${p.visitante.nome}">Equipe B</span></span>
                 <span class="jogo-situacao"><span th:replace="~{fragments/layout :: badge(${p.situacao})}"></span></span>
             </div>
         </section>

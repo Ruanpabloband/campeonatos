@@ -10,7 +10,8 @@
     <div class="cabecalho">
         <div class="titulo">
             <a class="trilha" th:href="@{/equipes}">&larr; Equipes</a>
-            <h1 th:text="${equipe.nome}">Leões do Semiárido</h1>
+            <h1><span th:replace="~{fragments/layout :: escudo(${equipe}, 'grande')}"></span>
+                <span th:text="${equipe.nome}">Leões do Semiárido</span></h1>
             <p class="subtitulo">
                 Técnico: <strong th:text="${equipe.nomeTecnico}">João Silva</strong>
                 · Cidade: <strong th:text="${equipe.cidade} ?: '—'">Mossoró</strong>
@@ -51,14 +52,14 @@
                         <td th:text="${a.nome}">Maria Souza</td>
                         <td class="mono" th:text="${a.documento}">2023010001</td>
                         <td th:text="${a.dataNascimento != null} ? ${#temporals.format(a.dataNascimento, 'dd/MM/yyyy')} : '—'">01/02/2003</td>
-                        <td class="acoes">
+                        <td class="col-acoes"><div class="acoes">
                             <a class="botao botao-secundario botao-pequeno"
                                th:href="@{/equipes/{e}/atletas/{id}/editar(e=${equipe.id}, id=${a.id})}">Editar</a>
                             <form th:action="@{/equipes/{e}/atletas/{id}/excluir(e=${equipe.id}, id=${a.id})}" method="post">
-                                <button type="submit" class="botao botao-perigo botao-pequeno"
+                                <button type="submit" class="botao botao-perigo-contorno botao-pequeno"
                                         onclick="return confirm('Excluir este atleta?')">Excluir</button>
                             </form>
-                        </td>
+                        </div></td>
                     </tr>
                     </tbody>
                 </table>

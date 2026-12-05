@@ -23,62 +23,75 @@
         <a class="botao" th:href="@{/campeonatos/novo}">Cadastrar campeonato</a>
     </div>
 
-    <section class="card" th:unless="${#lists.isEmpty(campeonatos)}">
-        <div class="tabela-rolagem">
-            <table class="tabela">
-                <thead>
-                <tr>
-                    <th>Campeonato</th>
-                    <th>Início</th>
-                    <th class="num">Mín. atletas</th>
-                    <th class="num">Mín. equipes</th>
-                    <th>Situação</th>
-                    <th class="col-acoes">Ações</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="c : ${campeonatos}"
-                    th:with="iniciado=${c.situacao.name() == 'EM_ANDAMENTO' or c.situacao.name() == 'ENCERRADO'}">
-                    <td>
-                        <strong th:text="${c.nome}">Copa UFERSA</strong>
-                        <span class="texto-secundario" th:text="${c.modalidade}">Futsal</span>
-                    </td>
-                    <td th:text="${#temporals.format(c.dataInicio, 'dd/MM/yyyy')}">10/12/2026</td>
-                    <td class="num" th:text="${c.minAtletasPorEquipe}">5</td>
-                    <td class="num" th:text="${c.minEquipes}">4</td>
-                    <td><span th:replace="~{fragments/layout :: badge(${c.situacao})}"></span></td>
-                    <td class="acoes">
-                        <a class="botao botao-secundario botao-pequeno"
-                           th:href="@{/campeonatos/{id}/inscricoes(id=${c.id})}">Inscrições</a>
-                        <a th:if="${iniciado}" class="botao botao-secundario botao-pequeno"
-                           th:href="@{/campeonatos/{id}/partidas(id=${c.id})}">Partidas</a>
-                        <a th:if="${iniciado}" class="botao botao-secundario botao-pequeno"
-                           th:href="@{/campeonatos/{id}/classificacao(id=${c.id})}">Classificação</a>
-                        <a th:if="${c.podeSerEditado()}" class="botao botao-secundario botao-pequeno"
-                           th:href="@{/campeonatos/{id}/editar(id=${c.id})}">Editar</a>
-
-                        <form th:if="${c.situacao.name() == 'EM_PLANEJAMENTO'}"
-                              th:action="@{/campeonatos/{id}/abrir-inscricoes(id=${c.id})}" method="post">
-                            <button type="submit" class="botao botao-pequeno">Abrir inscrições</button>
-                        </form>
-
-                        <form th:if="${c.situacao.name() != 'ENCERRADO' and c.situacao.name() != 'CANCELADO'}"
-                              th:action="@{/campeonatos/{id}/cancelar(id=${c.id})}" method="post">
-                            <button type="submit" class="botao botao-perigo-contorno botao-pequeno"
-                                    onclick="return confirm('Cancelar este campeonato?')">Cancelar</button>
-                        </form>
-
-                        <form th:if="${c.podeSerExcluido()}"
-                              th:action="@{/campeonatos/{id}/excluir(id=${c.id})}" method="post">
-                            <button type="submit" class="botao botao-perigo botao-pequeno"
-                                    onclick="return confirm('Excluir este campeonato?')">Excluir</button>
-                        </form>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+    <div class="indicadores indicadores-4" th:unless="${#lists.isEmpty(campeonatos)}">
+        <div class="indicador">
+            <span class="indicador-rotulo">Total</span>
+            <strong class="indicador-valor" th:text="${#lists.size(campeonatos)}">3</strong>
         </div>
-    </section>
+        <div class="indicador indicador-azul">
+            <span class="indicador-rotulo">Inscrições abertas</span>
+            <strong class="indicador-valor" th:text="${#lists.size(campeonatos.?[situacao.name() == 'INSCRICOES_ABERTAS'])}">1</strong>
+        </div>
+        <div class="indicador indicador-ok">
+            <span class="indicador-rotulo">Em andamento</span>
+            <strong class="indicador-valor" th:text="${#lists.size(campeonatos.?[situacao.name() == 'EM_ANDAMENTO'])}">1</strong>
+        </div>
+        <div class="indicador indicador-roxo">
+            <span class="indicador-rotulo">Encerrados</span>
+            <strong class="indicador-valor" th:text="${#lists.size(campeonatos.?[situacao.name() == 'ENCERRADO'])}">0</strong>
+        </div>
+    </div>
+
+    <div class="grade-campeonatos" th:unless="${#lists.isEmpty(campeonatos)}">
+        <article class="campeonato" th:each="c : ${campeonatos}"
+                 th:classappend="'campeonato-' + ${#strings.toLowerCase(c.situacao.name())}"
+                 th:with="iniciado=${c.situacao.name() == 'EM_ANDAMENTO' or c.situacao.name() == 'ENCERRADO'}">
+            <div class="campeonato-corpo">
+                <div class="campeonato-topo">
+                    <span th:replace="~{fragments/layout :: iconeModalidade(${c.modalidade})}"></span>
+                    <span th:replace="~{fragments/layout :: badge(${c.situacao})}"></span>
+                </div>
+                <h2 class="campeonato-nome">
+                    <a th:href="@{/campeonatos/{id}/{aba}(id=${c.id}, aba=${iniciado ? 'classificacao' : 'inscricoes'})}"
+                       th:text="${c.nome}">Copa UFERSA</a>
+                </h2>
+                <span class="texto-secundario" th:text="${c.modalidade}">Futsal</span>
+
+                <dl class="campeonato-dados">
+                    <div><dt>Início</dt><dd th:text="${#temporals.format(c.dataInicio, 'dd/MM/yyyy')}">10/12/2026</dd></div>
+                    <div><dt>Mín. atletas</dt><dd th:text="${c.minAtletasPorEquipe}">5</dd></div>
+                    <div><dt>Mín. equipes</dt><dd th:text="${c.minEquipes}">4</dd></div>
+                </dl>
+
+                <nav class="campeonato-links">
+                    <a th:href="@{/campeonatos/{id}/inscricoes(id=${c.id})}">Inscrições</a>
+                    <a th:if="${iniciado}" th:href="@{/campeonatos/{id}/partidas(id=${c.id})}">Partidas</a>
+                    <a th:if="${iniciado}" th:href="@{/campeonatos/{id}/classificacao(id=${c.id})}">Classificação</a>
+                </nav>
+            </div>
+
+            <div class="campeonato-rodape acoes"
+                 th:if="${c.podeSerEditado() or c.situacao.name() != 'ENCERRADO' and c.situacao.name() != 'CANCELADO' or c.podeSerExcluido()}">
+                <form th:if="${c.situacao.name() == 'EM_PLANEJAMENTO'}"
+                      th:action="@{/campeonatos/{id}/abrir-inscricoes(id=${c.id})}" method="post">
+                    <button type="submit" class="botao botao-pequeno">Abrir inscrições</button>
+                </form>
+                <a th:if="${c.podeSerEditado()}" class="botao botao-secundario botao-pequeno"
+                   th:href="@{/campeonatos/{id}/editar(id=${c.id})}">Editar</a>
+                <span class="espaco"></span>
+                <form th:if="${c.situacao.name() != 'ENCERRADO' and c.situacao.name() != 'CANCELADO'}"
+                      th:action="@{/campeonatos/{id}/cancelar(id=${c.id})}" method="post">
+                    <button type="submit" class="botao botao-fantasma botao-pequeno"
+                            onclick="return confirm('Cancelar este campeonato?')">Cancelar</button>
+                </form>
+                <form th:if="${c.podeSerExcluido()}"
+                      th:action="@{/campeonatos/{id}/excluir(id=${c.id})}" method="post">
+                    <button type="submit" class="botao botao-perigo-contorno botao-pequeno"
+                            onclick="return confirm('Excluir este campeonato?')">Excluir</button>
+                </form>
+            </div>
+        </article>
+    </div>
 </main>
 </body>
 </html>
