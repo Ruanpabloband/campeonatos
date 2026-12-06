@@ -33,6 +33,8 @@ br.ufersa.campeonatos
 ├── service      (regras de negócio)
 ├── repository   (acesso a dados)
 ├── model        (entidades e enums)
-└── exception    (RegraNegocioException)
+├── dto          (LinhaClassificacao: linha da tabela de classificação)
+├── exception    (RegraNegocioException)
+└── config       (DadosDemonstracao: dados carregados ao iniciar)
 ```
 Diagramas UML (Astah, exportados em PNG) ficam em `/docs`.
