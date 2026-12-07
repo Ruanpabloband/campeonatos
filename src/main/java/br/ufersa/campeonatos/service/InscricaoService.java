@@ -8,6 +8,7 @@ import br.ufersa.campeonatos.model.Inscricao;
 import br.ufersa.campeonatos.model.SituacaoInscricao;
 import br.ufersa.campeonatos.repository.AtletaRepository;
 import br.ufersa.campeonatos.repository.InscricaoRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,7 +72,14 @@ public class InscricaoService {
                     "A equipe " + equipe.getNome() + " já está inscrita neste campeonato.");
         }
 
-        return repository.save(new Inscricao(campeonato, equipe));
+        try {
+            // saveAndFlush: se outra requisição inscreveu a mesma equipe ao mesmo tempo,
+            // a @UniqueConstraint falha aqui e vira mensagem amigável em vez de erro 500.
+            return repository.saveAndFlush(new Inscricao(campeonato, equipe));
+        } catch (DataIntegrityViolationException e) {
+            throw new RegraNegocioException(
+                    "A equipe " + equipe.getNome() + " já está inscrita neste campeonato.");
+        }
     }
 
     /** RF04: aprova a inscrição. RN02 e RN03 são verificadas de novo, pois a equipe pode ter mudado. */

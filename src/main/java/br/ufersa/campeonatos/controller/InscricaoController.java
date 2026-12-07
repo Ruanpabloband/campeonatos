@@ -15,8 +15,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.net.URI;
-
 @Controller
 public class InscricaoController {
 
@@ -79,10 +77,6 @@ public class InscricaoController {
     @ExceptionHandler(RegraNegocioException.class)
     public String tratarRegra(RegraNegocioException e, HttpServletRequest request, RedirectAttributes redirect) {
         redirect.addFlashAttribute("erro", e.getMessage());
-        String origem = request.getHeader("Referer");
-        if ("POST".equals(request.getMethod()) && origem != null) {
-            return "redirect:" + URI.create(origem).getPath();
-        }
-        return "redirect:/campeonatos";
+        return Redirecionamento.paraOrigem(request);
     }
 }
