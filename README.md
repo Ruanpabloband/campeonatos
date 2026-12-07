@@ -14,7 +14,7 @@ Java 21 · Spring Boot (Web, Data JPA, Validation) · Thymeleaf · H2 / PostgreS
 
 Para usar PostgreSQL: `./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres`
 
-Testes unitários (geração da tabela e classificação): `./mvnw test`
+Testes unitários (estados do campeonato, inscrição RN01–RN03, geração da tabela e classificação): `./mvnw test`
 
 ## Dados de demonstração
 Com o banco vazio, a aplicação cadastra automaticamente (classe `DadosDemonstracao`,
@@ -37,4 +37,15 @@ br.ufersa.campeonatos
 ├── exception    (RegraNegocioException)
 └── config       (DadosDemonstracao: dados carregados ao iniciar)
 ```
-Diagramas UML (Astah, exportados em PNG) ficam em `/docs`.
+## Diagramas UML
+Feitos no Astah e exportados em PNG para `/docs`:
+
+| Figura | Diagrama |
+|---|---|
+| 3.1 | [Casos de uso](docs/3.1-casos-de-uso.png) |
+| 3.4 | [Classes de análise](docs/3.4-classes-analise.png) |
+| 4.1A | [Classes de projeto: domínio](docs/4.1A-classes-projeto-dominio.png) |
+| 4.1B | [Classes de projeto: camadas](docs/4.1B-classes-projeto-camadas.png) |
+| 4.2 | [Sequência: registrar resultado (RF06)](docs/4.2-sequencia-registrar-resultado.png) |
+| 4.3 | [Atividades: das inscrições ao início do campeonato](docs/4.3-atividades-inscricoes.png) |
+| 4.4 | [Estados do campeonato](docs/4.4-estados-campeonato.png) |
